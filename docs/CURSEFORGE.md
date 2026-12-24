@@ -169,12 +169,11 @@ Minecraft **26.3**, Fabric Loader **0.20.1+**, **Fabric API** y Java **25**.
 
 ## Registro de cambios — 7.3.0
 - Funciones de bloque: maderas = mesa de crafteo, hierro = yunque, obsidiana = cofre de Ender, netherite = herrería, diamante = cortapiedras, piedra = horno automático.
+- Pasivas nuevas: Resistencia (piedra), Fuerza (hierro), empujón (obsidiana) y menos desgaste (diamante).
 
-## 7.4.0
-
+## Registro de cambios — 7.4.0
 - Menú del Blockmate con botones al hacer clic derecho con la mano vacía.
 - El Blockmate de piedra tiene un horno de verdad, con su pantalla.
-- Pasivas nuevas: Resistencia (piedra), Fuerza (hierro), empujón (obsidiana) y menos desgaste (diamante).
 
 ## Registro de cambios — 7.2.0
 - Se puede cargar en los hombros (silbato en la mano secundaria), además de en la cabeza.
