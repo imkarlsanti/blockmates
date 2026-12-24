@@ -306,5 +306,8 @@
   "blockmates.gui.tip.equipment": "Arma, herramienta o escudo",
   "blockmates.gui.tip.whistle.head": "Silbato en la mano principal: a tu cabeza",
   "blockmates.gui.tip.whistle.shoulder": "Silbato en la mano secundaria: a un hombro",
-  "blockmates.gui.tip.whistle.pack": "Agachado + silbato: empaquetarlo"
+  "blockmates.gui.tip.whistle.pack": "Agachado + silbato: empaquetarlo",
+  "blockmates.station.furnace": "Horno",
+  "blockmates.station.furnace.tip": "Funde lo que lleva si además tiene carbón o carbón vegetal",
+  "blockmates.station.click": "Clic para usar"
 }

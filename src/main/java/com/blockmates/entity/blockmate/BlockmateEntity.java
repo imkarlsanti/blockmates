@@ -54,6 +54,8 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
@@ -103,6 +105,9 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	public static final byte EVENT_CELEBRATE = 61;
 	public static final byte EVENT_BLOCK = 62;
 	public int blockTicks = 0;
+	/** Horno del Blockmate de piedra: objetos que aún puede fundir el carbón gastado y avance del actual. */
+	private int smeltCharges = 0;
+	private int smeltProgress = 0;
 	/** Ticks restantes de la animación de alegría / celebración (solo se usan en el cliente). */
 	public int happyTicks = 0;
 	/** Muelles de la animación procedural (solo se actualizan en el cliente). */
@@ -238,6 +243,70 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	 * Un jugador no puede ser vehículo en vanilla (su tipo no es serializable), así que "subirse a la cabeza"
 	 * se implementa siguiendo la posición de la cabeza del dueño en lugar de usar startRiding.
 	 */
+	/**
+	 * Funde lo que lleva en la mochila (un objeto cada 10 segundos) gastando carbón de la propia mochila.
+	 * Sin carbón no toca nada, y nunca funde herramientas ni armaduras.
+	 */
+	private void tickSmelting(ServerLevel level) {
+		if (this.tickCount % 10 != 0) {
+			return;
+		}
+		for (int slot = 2; slot < this.inventory.getContainerSize(); slot++) {
+			ItemStack input = this.inventory.getItem(slot);
+			if (input.isEmpty() || input.isDamageableItem() || fuelValue(input) > 0) {
+				continue;
+			}
+			SingleRecipeInput recipeInput = new SingleRecipeInput(input);
+			var recipe = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, recipeInput, level);
+			if (recipe.isEmpty()) {
+				continue;
+			}
+			if (this.smeltCharges <= 0 && !consumeFuel()) {
+				break;
+			}
+			level.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY() + this.getBbHeight(), this.getZ(), 2, 0.1D, 0.05D, 0.1D, 0.01D);
+			this.smeltProgress += 10;
+			if (this.smeltProgress >= 200) {
+				this.smeltProgress = 0;
+				this.smeltCharges--;
+				ItemStack result = recipe.get().value().assemble(recipeInput);
+				input.shrink(1);
+				ItemStack remaining = addToBackpack(result);
+				if (!remaining.isEmpty()) {
+					dropItem(remaining);
+				}
+				this.playSound(SoundEvents.FURNACE_FIRE_CRACKLE, 0.8F, 1.0F);
+			}
+			return;
+		}
+		this.smeltProgress = 0;
+	}
+
+	private static int fuelValue(ItemStack stack) {
+		if (stack.is(Items.COAL) || stack.is(Items.CHARCOAL)) {
+			return 8;
+		}
+		return stack.is(Items.COAL_BLOCK) ? 80 : 0;
+	}
+
+	private boolean consumeFuel() {
+		for (int slot = 2; slot < this.inventory.getContainerSize(); slot++) {
+			ItemStack stack = this.inventory.getItem(slot);
+			int value = fuelValue(stack);
+			if (value > 0) {
+				stack.shrink(1);
+				this.smeltCharges = value;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** El diamante gasta la mitad de durabilidad en herramientas y escudo. */
+	public boolean sparesDurability() {
+		return getBlockmateType() == BlockmateType.DIAMOND && this.getRandom().nextBoolean();
+	}
+
 	public boolean isMountedOnOwner() {
 		return getCarrySlot() != CARRY_NONE;
 	}
@@ -634,7 +703,9 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 				if (blocked) {
 					this.playSound(SoundEvents.SHIELD_BLOCK.value(), 1.0F, 0.8F + this.getRandom().nextFloat() * 0.4F);
 					level.broadcastEntityEvent(this, EVENT_BLOCK);
-					this.getOffhandItem().hurtAndBreak(Math.max(1, (int) amount), this, EquipmentSlot.OFFHAND);
+					if (!sparesDurability()) {
+						this.getOffhandItem().hurtAndBreak(Math.max(1, (int) amount), this, EquipmentSlot.OFFHAND);
+					}
 					this.syncEquipmentToInventory();
 
 					// Axe attack disables shield for 5 seconds
@@ -665,7 +736,13 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 			return false;
 		}
 
-		return super.hurtServer(level, source, amount);
+		boolean hurt = super.hurtServer(level, source, amount);
+		// La obsidiana empuja a quien la golpea cuerpo a cuerpo
+		if (hurt && type == BlockmateType.OBSIDIAN && source.getDirectEntity() instanceof LivingEntity attacker && !this.isOwnedBy(attacker)) {
+			Vec3 away = attacker.position().subtract(this.position()).multiply(1.0D, 0.0D, 1.0D).normalize();
+			attacker.push(away.x * 0.7D, 0.3D, away.z * 0.7D);
+		}
+		return hurt;
 	}
 
 	@Override
@@ -693,6 +770,9 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		if (!this.level().isClientSide()) {
 			if (isMountedOnOwner()) {
 				tickMountedOnOwner();
+			}
+			if (getBlockmateType() == BlockmateType.STONE && this.level() instanceof ServerLevel serverLevel) {
+				tickSmelting(serverLevel);
 			}
 			BlockmateType type = getBlockmateType();
 			BlockPos pos = this.blockPosition();
@@ -834,7 +914,11 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 			if (this.tickCount % 20 == 0) {
 				LivingEntity owner = this.getOwner();
 				if (owner instanceof Player player && this.distanceToSqr(player) < 144.0D) {
-					if (type == BlockmateType.GOLD) {
+					if (type == BlockmateType.STONE) {
+						player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 0, false, false, true));
+					} else if (type == BlockmateType.IRON) {
+						player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 60, 0, false, false, true));
+					} else if (type == BlockmateType.GOLD) {
 						player.addEffect(new MobEffectInstance(MobEffects.SPEED, 60, 0, false, false, true));
 					} else if (type == BlockmateType.EMERALD) {
 						player.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 60, 0, false, false, true));
@@ -1261,6 +1345,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		output.putBoolean("IsWaxed", this.isWaxed());
 		output.putBoolean("HasChest", this.hasChest());
 		output.putBoolean("IsLit", this.isLit());
+		output.putInt("SmeltCharges", this.smeltCharges);
 		output.putString("FlowerHead", this.entityData.get(FLOWER_HEAD));
 
 		if (guardCenterPos != null) {
@@ -1289,6 +1374,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		this.setWaxed(input.getBooleanOr("IsWaxed", false));
 		this.setHasChest(input.getBooleanOr("HasChest", false));
 		this.setLit(input.getBooleanOr("IsLit", false));
+		this.smeltCharges = input.getIntOr("SmeltCharges", 0);
 		this.entityData.set(FLOWER_HEAD, input.getStringOr("FlowerHead", ""));
 		input.getLong("GuardPos").ifPresent(posLong -> this.guardCenterPos = BlockPos.of(posLong));
 

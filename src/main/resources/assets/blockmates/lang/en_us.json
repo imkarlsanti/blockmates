@@ -306,5 +306,8 @@
   "blockmates.gui.tip.equipment": "Weapon, tool or shield",
   "blockmates.gui.tip.whistle.head": "Whistle in main hand: carry on your head",
   "blockmates.gui.tip.whistle.shoulder": "Whistle in off hand: carry on a shoulder",
-  "blockmates.gui.tip.whistle.pack": "Sneak + whistle: pack into an item"
+  "blockmates.gui.tip.whistle.pack": "Sneak + whistle: pack into an item",
+  "blockmates.station.furnace": "Furnace",
+  "blockmates.station.furnace.tip": "Smelts what it carries if it also has coal or charcoal",
+  "blockmates.station.click": "Click to use"
 }

@@ -1,7 +1,5 @@
 # Blockmates — texto para CurseForge
 
-> Reemplaza `TU_NOMBRE` por tu nombre o usuario antes de publicar (también está en `LICENSE`, `README.md` y `src/main/resources/fabric.mod.json`).
-
 ## Datos del proyecto
 
 | Campo | Valor |
@@ -102,7 +100,7 @@ Craft it with sticks and iron ingots.
 ## 🤝 Credits
 - **WillR27** — creator of the original **Blocklings** mod this project is based on. Thank you for the idea and the foundation!
 - **Claude (Anthropic)** — wrote the code: the rewrite for Minecraft 26.3 / Fabric, the new mechanics, animations, GUI and docs.
-- **TU_NOMBRE** — idea, project direction and testing (*vibe coding*).
+- **imkarlsanti** — idea, project direction and testing (*vibe coding*).
 - Some textures are derived from Minecraft's own textures (© Mojang AB / Microsoft). Not affiliated with Mojang or Microsoft.
 
 ## 📜 License
@@ -161,13 +159,17 @@ Minecraft **26.3**, Fabric Loader **0.20.1+**, **Fabric API** y Java **25**.
 ## 🤝 Créditos
 - **WillR27** — creador del mod original **Blocklings**, en el que se basa este proyecto. ¡Gracias por la idea y la base!
 - **Claude (Anthropic)** — programó el código: la reescritura para Minecraft 26.3 / Fabric, las nuevas mecánicas, animaciones, GUI y documentación.
-- **TU_NOMBRE** — idea, dirección del proyecto y pruebas (*vibe coding*).
+- **imkarlsanti** — idea, dirección del proyecto y pruebas (*vibe coding*).
 - Parte de las texturas derivan de las del propio Minecraft (© Mojang AB / Microsoft). No afiliado a Mojang ni a Microsoft.
 
 ## 📜 Licencia
 **MIT — código abierto.** Cualquiera puede usarlo, modificarlo, redistribuirlo e incluirlo en modpacks conservando el aviso de copyright y la licencia. ¡Se aceptan contribuciones y forks!
 
 ---
+
+## Registro de cambios — 7.3.0
+- Funciones de bloque: maderas = mesa de crafteo, hierro = yunque, obsidiana = cofre de Ender, netherite = herrería, diamante = cortapiedras, piedra = horno automático.
+- Pasivas nuevas: Resistencia (piedra), Fuerza (hierro), empujón (obsidiana) y menos desgaste (diamante).
 
 ## Registro de cambios — 7.2.0
 - Se puede cargar en los hombros (silbato en la mano secundaria), además de en la cabeza.

@@ -3,9 +3,9 @@
 	"id": "blockmates",
 	"version": "${version}",
 	"name": "Blockmates",
-	"description": "Tameable block companions that level up, fight with weapons and shields, work with tools, carry your items and ride on your head. Based on the Blocklings mod by WillR27; code by Claude (Anthropic), directed by TU_NOMBRE.",
+	"description": "Tameable block companions that level up, fight with weapons and shields, work with tools, carry your items and ride on your head. Based on the Blocklings mod by WillR27; code by Claude (Anthropic), directed by imkarlsanti.",
 	"authors": [
-		"TU_NOMBRE (idea, direction and testing)",
+		"imkarlsanti (idea, direction and testing)",
 		"Claude by Anthropic (code)"
 	],
 	"contributors": [

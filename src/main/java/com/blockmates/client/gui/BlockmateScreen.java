@@ -1,6 +1,8 @@
 package com.blockmates.client.gui;
 
 import com.blockmates.entity.blockmate.BlockmateEntity;
+import com.blockmates.entity.blockmate.BlockmateStation;
+import net.minecraft.client.input.MouseButtonEvent;
 import com.blockmates.inventory.BlockmateMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -27,6 +29,8 @@ public class BlockmateScreen extends AbstractContainerScreen<BlockmateMenu> {
 	// Caja del modelo (centro) y panel del inventario (derecha), en coordenadas de la GUI
 	private static final int MODEL_X1 = 26, MODEL_Y1 = 17, MODEL_X2 = 78, MODEL_Y2 = 73;
 	private static final int PANEL_X1 = 79, PANEL_Y1 = 17, PANEL_X2 = 171, PANEL_Y2 = 73;
+
+	private static final int STATION_X = MODEL_X2 - 18, STATION_Y = MODEL_Y1 + 2;
 
 	private static final Identifier HEART = Identifier.withDefaultNamespace("hud/heart/full");
 
@@ -83,6 +87,15 @@ public class BlockmateScreen extends AbstractContainerScreen<BlockmateMenu> {
 					(int) scale, 0.25F, mouseX, mouseY, living);
 		}
 
+		// Icono de la estación de este tipo, arriba a la derecha de la caja del modelo
+		BlockmateStation station = station();
+		if (station != BlockmateStation.NONE) {
+			if (overStation(mouseX, mouseY) && station != BlockmateStation.FURNACE) {
+				graphics.fill(left + STATION_X - 1, top + STATION_Y - 1, left + STATION_X + 17, top + STATION_Y + 17, 0x60FFFFFF);
+			}
+			graphics.fakeItem(new ItemStack(station.icon()), left + STATION_X, top + STATION_Y);
+		}
+
 		// Barra de vida: pasa a amarilla y luego a roja intermitente cuando le queda poco
 		int hp = this.menu.getHealth();
 		int maxHp = Math.max(1, this.menu.getMaxHealth());
@@ -111,12 +124,40 @@ public class BlockmateScreen extends AbstractContainerScreen<BlockmateMenu> {
 		graphics.fill(barX1, xpY, barX1 + (int) ((barX2 - barX1) * Mth.clamp((float) xp / xpToNext, 0.0F, 1.0F)), xpY + 2, 0xFF55FF55);
 	}
 
+	private BlockmateStation station() {
+		Entity entity = this.minecraft != null && this.minecraft.level != null
+				? this.minecraft.level.getEntity(this.menu.getBlockmateEntityId()) : null;
+		return entity instanceof BlockmateEntity blockmate ? BlockmateStation.of(blockmate.getBlockmateType()) : BlockmateStation.NONE;
+	}
+
+	private boolean overStation(double mouseX, double mouseY) {
+		double x = mouseX - this.leftPos;
+		double y = mouseY - this.topPos;
+		return x >= STATION_X && x < STATION_X + 16 && y >= STATION_Y && y < STATION_Y + 16;
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		BlockmateStation station = station();
+		if (event.button() == 0 && station != BlockmateStation.NONE && station != BlockmateStation.FURNACE && overStation(event.x(), event.y())
+				&& this.minecraft != null && this.minecraft.gameMode != null) {
+			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, BlockmateMenu.BUTTON_STATION);
+			return true;
+		}
+		return super.mouseClicked(event, doubleClick);
+	}
+
 	/** Explicaciones al pasar el ratón: vida, XP, modo, ranuras vacías y uso del silbato. */
 	private void showHelp(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		int x = mouseX - this.leftPos;
 		int y = mouseY - this.topPos;
 		List<Component> lines = null;
-		if (x >= MODEL_X1 && x < MODEL_X2 && y >= MODEL_Y1 + 36 && y < MODEL_Y1 + 51) {
+		BlockmateStation station = station();
+		if (station != BlockmateStation.NONE && overStation(mouseX, mouseY)) {
+			lines = station == BlockmateStation.FURNACE
+					? List.of(station.title(), Component.translatable("blockmates.station.furnace.tip"))
+					: List.of(station.title(), Component.translatable("blockmates.station.click"));
+		} else if (x >= MODEL_X1 && x < MODEL_X2 && y >= MODEL_Y1 + 36 && y < MODEL_Y1 + 51) {
 			lines = List.of(Component.translatable("blockmates.gui.tip.health", this.menu.getHealth(), this.menu.getMaxHealth()));
 		} else if (x >= MODEL_X1 && x < MODEL_X2 && y >= MODEL_Y1 + 51 && y < MODEL_Y2) {
 			lines = List.of(Component.translatable("blockmates.gui.tip.xp", this.menu.getXp(), this.menu.getXpToNext()));

@@ -2,6 +2,7 @@ package com.blockmates.inventory;
 
 import com.blockmates.Blockmates;
 import com.blockmates.entity.blockmate.BlockmateEntity;
+import com.blockmates.entity.blockmate.BlockmateStation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
@@ -19,6 +20,8 @@ public class BlockmateMenu extends AbstractContainerMenu {
 
 	/** Los botones de modo usan los ids BUTTON_MODE_BASE + ordinal del modo. */
 	public static final int BUTTON_MODE_BASE = 10;
+	/** Icono de la estación (mesa, yunque, cofre de Ender...) en la caja del modelo. */
+	public static final int BUTTON_STATION = 3;
 
 	private final Container container;
 	private final ContainerData data;
@@ -129,6 +132,14 @@ public class BlockmateMenu extends AbstractContainerMenu {
 	@Override
 	public boolean clickMenuButton(Player player, int id) {
 		if (this.blockmate == null) {
+			return false;
+		}
+
+		if (id == BUTTON_STATION) {
+			if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+				BlockmateStation.of(this.blockmate.getBlockmateType()).open(this.blockmate, serverPlayer);
+			}
+			// false: este menú ya se cerró al abrir el otro, no hay que sincronizarlo
 			return false;
 		}
 

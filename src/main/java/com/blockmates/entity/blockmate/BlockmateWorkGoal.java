@@ -197,7 +197,9 @@ public class BlockmateWorkGoal extends Goal {
 			}
 		}
 
-		tool.hurtAndBreak(1, this.blockmate, EquipmentSlot.MAINHAND);
+		if (!this.blockmate.sparesDurability()) {
+			tool.hurtAndBreak(1, this.blockmate, EquipmentSlot.MAINHAND);
+		}
 		this.blockmate.syncEquipmentToInventory();
 		this.blockmate.addXp(2);
 

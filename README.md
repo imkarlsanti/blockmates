@@ -118,6 +118,23 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
 
 ---
 
+## 🧰 Estaciones de Bloque
+
+Abre el inventario de tu Blockmate y haz clic en el icono del bloque, arriba a la derecha de su modelo.
+
+| Blockmate | Función |
+|---|---|
+| Maderas (también las del Nether) | Mesa de crafteo |
+| Hierro | Yunque (cuesta experiencia, como el normal) |
+| Obsidiana | Tu cofre de Ender |
+| Netherite | Mesa de herrería |
+| Diamante | Cortapiedras |
+| Piedra | Horno automático: funde lo que lleva si tiene carbón o carbón vegetal (uno cada 10 s). No funde herramientas ni armaduras |
+
+**Pasivas:** Piedra da Resistencia a su dueño cercano, Hierro da Fuerza, la Obsidiana empuja a quien la golpea y el Diamante gasta la mitad de durabilidad.
+
+---
+
 ## 🎺 Silbato de Blockmate
 
 Crea el **Silbato de Blockmate** en la mesa de crafteo para convocar a todos tus compañeros domesticados en un radio de 32 bloques:
@@ -140,7 +157,7 @@ Crea el **Silbato de Blockmate** en la mesa de crafteo para convocar a todos tus
 
 * **WillR27** — creador del mod original **Blocklings**, en el que se basa este proyecto. ¡Gracias por la idea, el concepto y la base!
 * **Claude (Anthropic)** — programó el código del mod (reescritura para Minecraft 26.3 y Fabric 0.20.1, nuevas mecánicas, animaciones, GUI y documentación).
-* **TU_NOMBRE** — idea, dirección del proyecto y pruebas (*vibe coding*).
+* **imkarlsanti** — idea, dirección del proyecto y pruebas (*vibe coding*).
 * Parte de las texturas derivan de las texturas del propio Minecraft (© Mojang AB / Microsoft). Este proyecto no está afiliado a Mojang ni a Microsoft.
 
 ## 📜 Licencia
