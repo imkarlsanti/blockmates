@@ -5,7 +5,9 @@ import com.blockmates.inventory.BlockmateMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,6 +15,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+
+import java.util.List;
 
 /**
  * GUI del Blockmate con la misma estructura que la del caballo: ranuras de arma/escudo a la izquierda,
@@ -23,6 +27,8 @@ public class BlockmateScreen extends AbstractContainerScreen<BlockmateMenu> {
 	// Caja del modelo (centro) y panel del inventario (derecha), en coordenadas de la GUI
 	private static final int MODEL_X1 = 26, MODEL_Y1 = 17, MODEL_X2 = 78, MODEL_Y2 = 73;
 	private static final int PANEL_X1 = 79, PANEL_Y1 = 17, PANEL_X2 = 171, PANEL_Y2 = 73;
+
+	private static final Identifier HEART = Identifier.withDefaultNamespace("hud/heart/full");
 
 	public BlockmateScreen(BlockmateMenu menu, Inventory playerInventory, Component title) {
 		super(menu, playerInventory, title, 176, 166);
@@ -105,20 +111,47 @@ public class BlockmateScreen extends AbstractContainerScreen<BlockmateMenu> {
 		graphics.fill(barX1, xpY, barX1 + (int) ((barX2 - barX1) * Mth.clamp((float) xp / xpToNext, 0.0F, 1.0F)), xpY + 2, 0xFF55FF55);
 	}
 
+	/** Explicaciones al pasar el ratón: vida, XP, modo, ranuras vacías y uso del silbato. */
+	private void showHelp(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		int x = mouseX - this.leftPos;
+		int y = mouseY - this.topPos;
+		List<Component> lines = null;
+		if (x >= MODEL_X1 && x < MODEL_X2 && y >= MODEL_Y1 + 36 && y < MODEL_Y1 + 51) {
+			lines = List.of(Component.translatable("blockmates.gui.tip.health", this.menu.getHealth(), this.menu.getMaxHealth()));
+		} else if (x >= MODEL_X1 && x < MODEL_X2 && y >= MODEL_Y1 + 51 && y < MODEL_Y2) {
+			lines = List.of(Component.translatable("blockmates.gui.tip.xp", this.menu.getXp(), this.menu.getXpToNext()));
+		} else if (x >= MODEL_X1 && x < MODEL_X2 && y >= MODEL_Y1 && y < MODEL_Y1 + 36) {
+			lines = List.of(Component.translatable("blockmates.gui.tip.whistle.head"),
+					Component.translatable("blockmates.gui.tip.whistle.shoulder"),
+					Component.translatable("blockmates.gui.tip.whistle.pack"));
+		} else if (x >= 100 && x < this.imageWidth - 4 && y >= 4 && y < 16) {
+			lines = List.of(Component.translatable("blockmates.gui.tip.mode"));
+		} else if (this.hoveredSlot != null && this.hoveredSlot.index < 2 && !this.hoveredSlot.hasItem()) {
+			lines = List.of(Component.translatable("blockmates.gui.tip.equipment"));
+		}
+		if (lines != null) {
+			graphics.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+		}
+	}
+
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		graphics.text(this.font, this.title, 8, 6, 0xFF404040, false);
+		// El nombre puesto con etiqueta puede ser largo: se recorta para no pisar el modo
+		graphics.text(this.font, this.font.plainSubstrByWidth(this.title.getString(), 110), 8, 6, 0xFF404040, false);
 
 		// Modo actual, a la derecha del título
 		BlockmateEntity.Mode mode = BlockmateEntity.Mode.fromId(this.menu.getModeId());
-		Component modeLabel = Component.translatable("blockmates.gui.mode_label", mode.getDisplayName());
+		Component modeLabel = Component.translatable("blockmates.gui.mode." + mode.name().toLowerCase(java.util.Locale.ROOT) + ".short");
 		graphics.text(this.font, modeLabel, this.imageWidth - 8 - this.font.width(modeLabel), 6, 0xFF1565C0, false);
 
 		// Nivel (arriba a la izquierda de la caja del modelo) y vida con texto sobre su barra
 		graphics.text(this.font, Component.translatable("blockmates.gui.level_short", this.menu.getLevel()), MODEL_X1 + 3, MODEL_Y1 + 3, 0xFF55FF55, true);
-		Component hpText = Component.translatable("blockmates.gui.health").append(" " + this.menu.getHealth() + "/" + this.menu.getMaxHealth());
-		graphics.text(this.font, hpText, (MODEL_X1 + MODEL_X2) / 2 - this.font.width(hpText) / 2, MODEL_Y1 + 37, 0xFFFFFFFF, true);
+		String hpText = this.menu.getHealth() + "/" + this.menu.getMaxHealth();
+		int hpLeft = (MODEL_X1 + MODEL_X2) / 2 - (this.font.width(hpText) + 10) / 2;
+		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART, hpLeft, MODEL_Y1 + 36, 9, 9);
+		graphics.text(this.font, hpText, hpLeft + 10, MODEL_Y1 + 37, 0xFFFFFFFF, true);
 
 		graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0xFF404040, false);
+		showHelp(graphics, mouseX, mouseY);
 	}
 }

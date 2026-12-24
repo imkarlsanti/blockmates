@@ -54,8 +54,12 @@ public class BlockmateWornLayer extends RenderLayer<AvatarRenderState, PlayerMod
 		if (worn.isEmpty()) {
 			return;
 		}
-		BlockmateEntity blockmate = worn.get(0);
+		for (BlockmateEntity blockmate : worn) {
+			submitWorn(blockmate, poseStack, collector, packedLight, state);
+		}
+	}
 
+	private void submitWorn(BlockmateEntity blockmate, PoseStack poseStack, SubmitNodeCollector collector, int packedLight, AvatarRenderState state) {
 		BlockmateRenderState blockmateState = new BlockmateRenderState();
 		blockmateState.ageInTicks = state.ageInTicks;
 		blockmateState.x = blockmate.getX();
@@ -65,11 +69,20 @@ public class BlockmateWornLayer extends RenderLayer<AvatarRenderState, PlayerMod
 		blockmateState.lightCoords = packedLight;
 
 		float scale = (float) blockmate.getScale();
+		int slot = blockmate.getCarrySlot();
 
 		poseStack.pushPose();
-		this.getParentModel().head.translateAndRotate(poseStack);
-		// La coronilla de la cabeza está 8 px (0,5) por encima del pivote; los pies del Blockmate están a 1,5 de su origen
-		poseStack.translate(0.0F, -0.5F - 1.5F * scale + 0.02F, 0.0F);
+		if (slot == BlockmateEntity.CARRY_HEAD) {
+			this.getParentModel().head.translateAndRotate(poseStack);
+			// La coronilla está 8 px (0,5) por encima del pivote; los pies del Blockmate, a 1,5 de su origen
+			poseStack.translate(0.0F, -0.5F - 1.5F * scale + 0.02F, 0.0F);
+		} else {
+			// Más pequeño en el hombro para no tapar la cabeza; va con el torso, no con el brazo
+			scale *= 0.6F;
+			this.getParentModel().body.translateAndRotate(poseStack);
+			float side = slot == BlockmateEntity.CARRY_RIGHT_SHOULDER ? -1.0F : 1.0F;
+			poseStack.translate(side * 6.0F / 16.0F, -1.55F * scale, 0.0F);
+		}
 		poseStack.scale(scale, scale, scale);
 
 		this.model.setupAnim(blockmateState);

@@ -24,7 +24,8 @@ public class BlockmateWhistleItem extends Item {
 	}
 
 	/**
-	 * Silbato sobre tu Blockmate: clic derecho lo sube a tu cabeza (nivel 4 o menos); Shift + clic derecho lo empaqueta como ítem.
+	 * Silbato sobre tu Blockmate (nivel 4 o menos): en la mano principal lo sube a tu cabeza, en la secundaria a un hombro.
+	 * Shift + clic derecho lo empaqueta como ítem.
 	 */
 	@Override
 	public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
@@ -36,8 +37,11 @@ public class BlockmateWhistleItem extends Item {
 				blockmate.packToItem(player);
 				player.sendOverlayMessage(Component.translatable("blockmates.msg.packed"));
 			} else if (blockmate.getBlockmateLevel() <= 4) {
-				if (blockmate.mountOnOwner(player)) {
-					player.sendOverlayMessage(Component.translatable("blockmates.msg.shoulder"));
+				boolean shoulder = hand == InteractionHand.OFF_HAND;
+				if (blockmate.mountOnOwner(player, shoulder)) {
+					player.sendOverlayMessage(Component.translatable(shoulder ? "blockmates.msg.on_shoulder" : "blockmates.msg.shoulder"));
+				} else if (!blockmate.isFrozenStatue()) {
+					player.sendOverlayMessage(Component.translatable("blockmates.msg.no_room"));
 				}
 			} else {
 				player.sendOverlayMessage(Component.translatable("blockmates.msg.too_big"));

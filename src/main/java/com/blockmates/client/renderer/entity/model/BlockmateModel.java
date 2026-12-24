@@ -392,6 +392,89 @@ public class BlockmateModel extends EntityModel<BlockmateRenderState> implements
 		}
 	}
 
+	private void poseCarried(BlockmateRenderState state, float t, float breathe, float sway) {
+		boolean shoulder = state.carrySlot >= 2;
+		// El brazo "interior" es el que queda hacia el cuello del jugador
+		ModelPart inner = state.carrySlot == 3 ? this.rightArm : this.leftArm;
+		ModelPart outer = state.carrySlot == 3 ? this.leftArm : this.rightArm;
+		float speed = Mth.clamp(state.flightSpeed / 1.2F, 0.0F, 1.0F);
+		float walk = state.ownerWalkAmount;
+		float pos = state.ownerWalkPos * 0.6662F;
+
+		this.body.y = (shoulder ? 16.0F : 13.0F) + breathe * 0.15F;
+
+		if (state.carryFlight == 1) {
+			// Elytra: aplastado contra el viento, agarrado con fuerza y las piernas ondeando atrás
+			float flutter = Mth.sin(t * 1.3F) * (0.05F + 0.15F * speed);
+			this.body.xRot += 0.35F + speed * 0.55F;
+			this.body.zRot += Mth.sin(t * 0.9F) * 0.05F * speed;
+			this.rightArm.xRot = 1.35F;
+			this.leftArm.xRot = 1.35F;
+			this.rightLeg.xRot = 0.7F + speed * 0.6F + flutter;
+			this.leftLeg.xRot = 0.7F + speed * 0.6F - flutter;
+			if (speed > 0.6F) {
+				this.rightEye.yScale = Math.min(this.rightEye.yScale, 0.45F);
+				this.leftEye.yScale = Math.min(this.leftEye.yScale, 0.45F);
+			}
+		} else if (state.carryFlight == 2) {
+			// Vuelo creativo: disfruta el paseo, flota, patalea y levanta los brazos como volando él
+			this.body.y += Mth.sin(t * 0.12F) * 0.8F - 0.6F;
+			this.body.xRot += 0.08F + speed * 0.45F;
+			this.body.zRot += Mth.sin(t * 0.07F) * 0.08F;
+			float kick = Mth.sin(t * 0.25F) * 0.4F;
+			this.rightLeg.xRot = 0.35F + kick;
+			this.leftLeg.xRot = 0.35F - kick;
+			this.rightArm.xRot = -0.9F - speed * 0.6F + sway * 0.15F;
+			this.leftArm.xRot = -0.9F - speed * 0.6F - sway * 0.15F;
+			if (shoulder) {
+				inner.xRot = 1.2F;
+			}
+		} else if (state.ownerAirborne) {
+			// Salto o caída: el cuerpo se despega un poco y los brazos se levantan; al caer, manotea
+			boolean falling = state.ownerVertical < -0.35F;
+			float flail = falling ? Mth.sin(t * 1.6F) * 0.5F : 0.0F;
+			this.body.y -= falling ? 1.5F : 0.8F;
+			this.rightArm.xRot = -1.1F + flail;
+			this.leftArm.xRot = -1.1F - flail;
+			this.rightLeg.xRot = -0.8F - flail * 0.4F;
+			this.leftLeg.xRot = -0.8F + flail * 0.4F;
+			if (shoulder) {
+				inner.xRot = 1.2F;
+			}
+		} else if (shoulder) {
+			// Sentado en el hombro: balancea los pies, se sujeta con un brazo y de vez en cuando saluda
+			float kick = Mth.sin(t * 0.1F) * 0.18F;
+			this.rightLeg.xRot = -1.2F + kick;
+			this.leftLeg.xRot = -1.2F - kick;
+			inner.xRot = 1.1F;
+			outer.xRot += breathe * 0.05F - 0.1F;
+			this.body.zRot += Mth.sin(pos) * 0.1F * walk;
+			this.body.xRot += 0.08F * walk;
+			this.body.yRot += Mth.sin(t * 0.025F + state.seed) * 0.2F;
+			float wave = (t + state.seed * 53.0F) % 240.0F;
+			if (wave < 50.0F && walk < 0.1F) {
+				float e = envelope(wave / 50.0F);
+				outer.xRot -= e * 2.2F;
+				outer.zRot += Mth.sin(t * 1.1F) * 0.2F * e;
+			}
+		} else {
+			// En la cabeza: abrazado con las piernas colgando; rebota con cada paso y se echa atrás al correr
+			float step = Mth.sin(pos);
+			this.body.y -= Math.abs(Mth.cos(pos)) * walk * 1.0F;
+			this.body.zRot += step * 0.07F * walk;
+			this.body.xRot += 0.08F - Math.max(0.0F, walk - 0.7F) * 0.6F;
+			this.body.yRot += Mth.sin(t * 0.03F + state.seed) * 0.25F * (1.0F - walk);
+			this.rightArm.xRot = 1.35F + sway * 0.04F;
+			this.leftArm.xRot = 1.35F - sway * 0.04F;
+			this.rightLeg.xRot = -0.5F + sway * 0.05F + step * 0.35F * walk;
+			this.leftLeg.xRot = -0.5F - sway * 0.05F - step * 0.35F * walk;
+		}
+
+		if (state.happyTicks > 0) {
+			this.body.zRot += Mth.sin(t * 1.4F) * 0.1F * (state.happyTicks / 40.0F);
+		}
+	}
+
 	private void pose(BlockmateRenderState state) {
 
 		float t = state.ageInTicks;
@@ -429,26 +512,9 @@ public class BlockmateModel extends EntityModel<BlockmateRenderState> implements
 		float breathe = Mth.sin(t * (state.sleepy ? 0.04F : 0.08F));
 		float sway = Mth.sin(t * 0.07F);
 
-		// Agarrado a la cabeza del jugador (accesorio puesto): abraza la cabeza con brazos y piernas
+		// Cargado por el jugador (cabeza u hombro): postura propia según lo que esté haciendo quien lo lleva
 		if (state.clinging) {
-			float lean = state.isFallFlying ? Math.min(1.2F, 0.6F + state.flightSpeed * 0.4F) : 0.12F;
-			this.body.xRot += lean;
-			this.body.y += breathe * 0.15F;
-			this.rightArm.xRot = 1.35F + sway * 0.04F;
-			this.leftArm.xRot = 1.35F - sway * 0.04F;
-			this.rightArm.zRot = 0.25F;
-			this.leftArm.zRot = -0.25F;
-			this.rightLeg.xRot = -0.5F + sway * 0.05F;
-			this.leftLeg.xRot = -0.5F - sway * 0.05F;
-			if (state.isFallFlying) {
-				float flutter = Mth.sin(t * 0.8F) * 0.05F;
-				this.rightLeg.xRot += flutter;
-				this.leftLeg.xRot -= flutter;
-			}
-			if (state.happyTicks > 0) {
-				// Contento sobre la cabeza: se menea
-				this.body.zRot += Mth.sin(t * 1.4F) * 0.1F * (state.happyTicks / 40.0F);
-			}
+			poseCarried(state, t, breathe, sway);
 			return;
 		}
 

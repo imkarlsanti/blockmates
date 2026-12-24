@@ -147,7 +147,7 @@ public class BlockmateMenu extends AbstractContainerMenu {
 			return true;
 		} else if (id == 2) {
 			if (this.blockmate.getBlockmateLevel() <= 4) {
-				this.blockmate.mountOnOwner(player);
+				this.blockmate.mountOnOwner(player, false);
 				player.sendOverlayMessage(Component.translatable("blockmates.msg.shoulder"));
 				if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
 					sp.closeContainer();

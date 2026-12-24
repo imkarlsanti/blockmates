@@ -297,5 +297,14 @@
   "blockmates.gui.mode.guard.short": "Guard",
   "blockmates.gui.mode.wander.short": "Wander",
   "blockmates.msg.packed": "Blockmate packed into your inventory!",
-  "blockmates.gui.health": "HP"
+  "blockmates.gui.health": "HP",
+  "blockmates.msg.on_shoulder": "Your Blockmate hopped onto your shoulder!",
+  "blockmates.msg.no_room": "There is no room left to carry it!",
+  "blockmates.gui.tip.health": "Health: %s/%s",
+  "blockmates.gui.tip.xp": "XP to next level: %s/%s",
+  "blockmates.gui.tip.mode": "Current mode. Right-click it with an empty hand to change.",
+  "blockmates.gui.tip.equipment": "Weapon, tool or shield",
+  "blockmates.gui.tip.whistle.head": "Whistle in main hand: carry on your head",
+  "blockmates.gui.tip.whistle.shoulder": "Whistle in off hand: carry on a shoulder",
+  "blockmates.gui.tip.whistle.pack": "Sneak + whistle: pack into an item"
 }

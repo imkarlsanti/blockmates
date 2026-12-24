@@ -297,5 +297,14 @@
   "blockmates.gui.mode.guard.short": "Guardia",
   "blockmates.gui.mode.wander.short": "Vagar",
   "blockmates.msg.packed": "¡Blockmate empaquetado en tu inventario!",
-  "blockmates.gui.health": "PV"
+  "blockmates.gui.health": "PV",
+  "blockmates.msg.on_shoulder": "¡El Blockmate se subió a tu hombro!",
+  "blockmates.msg.no_room": "¡No queda sitio para cargarlo!",
+  "blockmates.gui.tip.health": "Vida: %s/%s",
+  "blockmates.gui.tip.xp": "XP para el siguiente nivel: %s/%s",
+  "blockmates.gui.tip.mode": "Modo actual. Clic derecho sobre él con la mano vacía para cambiarlo.",
+  "blockmates.gui.tip.equipment": "Arma, herramienta o escudo",
+  "blockmates.gui.tip.whistle.head": "Silbato en la mano principal: a tu cabeza",
+  "blockmates.gui.tip.whistle.shoulder": "Silbato en la mano secundaria: a un hombro",
+  "blockmates.gui.tip.whistle.pack": "Agachado + silbato: empaquetarlo"
 }

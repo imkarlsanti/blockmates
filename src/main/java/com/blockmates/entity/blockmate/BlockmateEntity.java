@@ -82,7 +82,12 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	private static final EntityDataAccessor<Boolean> HAS_CHEST = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> IS_LIT = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<String> FLOWER_HEAD = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.STRING);
-	private static final EntityDataAccessor<Boolean> MOUNTED = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Integer> CARRY_SLOT = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> CARRY_FLIGHT = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.INT);
+
+	/** Dónde va cargado (getCarrySlot) y cómo está volando quien lo carga (getCarryFlight). */
+	public static final int CARRY_NONE = 0, CARRY_HEAD = 1, CARRY_RIGHT_SHOULDER = 2, CARRY_LEFT_SHOULDER = 3;
+	public static final int FLIGHT_NONE = 0, FLIGHT_ELYTRA = 1, FLIGHT_CREATIVE = 2;
 
 	private final SimpleContainer inventory = new SimpleContainer(11);
 	@Nullable
@@ -190,7 +195,8 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		builder.define(HAS_CHEST, false);
 		builder.define(IS_LIT, false);
 		builder.define(FLOWER_HEAD, "");
-		builder.define(MOUNTED, false);
+		builder.define(CARRY_SLOT, CARRY_NONE);
+		builder.define(CARRY_FLIGHT, FLIGHT_NONE);
 	}
 
 	@Override
@@ -233,14 +239,41 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	 * se implementa siguiendo la posición de la cabeza del dueño en lugar de usar startRiding.
 	 */
 	public boolean isMountedOnOwner() {
-		return this.entityData.get(MOUNTED);
+		return getCarrySlot() != CARRY_NONE;
 	}
 
-	public boolean mountOnOwner(Player owner) {
+	public int getCarrySlot() {
+		return this.entityData.get(CARRY_SLOT);
+	}
+
+	public int getCarryFlight() {
+		return this.entityData.get(CARRY_FLIGHT);
+	}
+
+	private boolean isSlotTaken(Player owner, int slot) {
+		return !this.level().getEntitiesOfClass(BlockmateEntity.class, owner.getBoundingBox().inflate(2.0D),
+				other -> other != this && other.getCarrySlot() == slot && other.isOwnedBy(owner)).isEmpty();
+	}
+
+	/**
+	 * Sube al Blockmate a la cabeza o a un hombro libre (primero el derecho). Devuelve false si no hay sitio.
+	 */
+	public boolean mountOnOwner(Player owner, boolean shoulder) {
 		if (!this.isOwnedBy(owner) || this.isFrozenStatue()) {
 			return false;
 		}
-		this.entityData.set(MOUNTED, true);
+		int slot;
+		if (!shoulder) {
+			slot = isSlotTaken(owner, CARRY_HEAD) ? CARRY_NONE : CARRY_HEAD;
+		} else if (!isSlotTaken(owner, CARRY_RIGHT_SHOULDER)) {
+			slot = CARRY_RIGHT_SHOULDER;
+		} else {
+			slot = isSlotTaken(owner, CARRY_LEFT_SHOULDER) ? CARRY_NONE : CARRY_LEFT_SHOULDER;
+		}
+		if (slot == CARRY_NONE) {
+			return false;
+		}
+		this.entityData.set(CARRY_SLOT, slot);
 		this.ownerWasSneaking = owner.isShiftKeyDown();
 		this.getNavigation().stop();
 		this.setNoGravity(true);
@@ -248,7 +281,8 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	}
 
 	public void dismountFromOwner() {
-		this.entityData.set(MOUNTED, false);
+		this.entityData.set(CARRY_SLOT, CARRY_NONE);
+		this.entityData.set(CARRY_FLIGHT, FLIGHT_NONE);
 		this.setNoGravity(false);
 		this.noPhysics = false;
 	}
@@ -271,7 +305,18 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		this.getNavigation().stop();
 		this.fallDistance = 0.0D;
 		this.setDeltaMovement(Vec3.ZERO);
-		this.snapTo(player.getX(), player.getY() + player.getBbHeight() - 0.05D, player.getZ(), player.getYRot(), 0.0F);
+		// El vuelo se calcula en el servidor porque el cliente no conoce el vuelo creativo de otros jugadores
+		this.entityData.set(CARRY_FLIGHT, player.isFallFlying() ? FLIGHT_ELYTRA : (player.getAbilities().flying ? FLIGHT_CREATIVE : FLIGHT_NONE));
+
+		int slot = getCarrySlot();
+		if (slot == CARRY_HEAD) {
+			this.snapTo(player.getX(), player.getY() + player.getBbHeight() - 0.05D, player.getZ(), player.getYRot(), 0.0F);
+		} else {
+			float yaw = player.yBodyRot * ((float) Math.PI / 180.0F);
+			double side = slot == CARRY_RIGHT_SHOULDER ? 0.35D : -0.35D;
+			this.snapTo(player.getX() - Math.cos(yaw) * side, player.getY() + player.getBbHeight() - 0.45D,
+					player.getZ() - Math.sin(yaw) * side, player.getYRot(), 0.0F);
+		}
 		this.setYHeadRot(player.getYRot());
 	}
 
@@ -838,8 +883,10 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 			}
 		} else if (this.isOwnedBy(player)) {
 
-			// El silbato tiene sus propias acciones sobre el Blockmate (empaquetar / subir a la cabeza)
-			if (itemstack.is(Blockmates.BLOCKMATE_WHISTLE)) {
+			// El silbato tiene sus propias acciones sobre el Blockmate (empaquetar / subir a la cabeza u hombro).
+			// Con la mano principal vacía y el silbato en la secundaria se deja pasar para que actúe la secundaria.
+			if (itemstack.is(Blockmates.BLOCKMATE_WHISTLE)
+					|| (itemstack.isEmpty() && hand == InteractionHand.MAIN_HAND && player.getOffhandItem().is(Blockmates.BLOCKMATE_WHISTLE))) {
 				return InteractionResult.PASS;
 			}
 

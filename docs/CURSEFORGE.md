@@ -169,6 +169,11 @@ Minecraft **26.3**, Fabric Loader **0.20.1+**, **Fabric API** y Java **25**.
 
 ---
 
+## Registro de cambios — 7.2.0
+- Se puede cargar en los hombros (silbato en la mano secundaria), además de en la cabeza.
+- Posturas propias al caminar, correr, saltar, volar con elytras y en creativo.
+- Inventario: corazón de vida, nombres largos recortados y explicaciones al pasar el ratón.
+
 ## Registro de cambios — 7.1.0
 - Brazos: ya no se separan del cuerpo al caminar, atacar o hacer gestos.
 - Animación procedural: inercia al arrancar y frenar, inclinación al girar, brazos que flotan al caer y aplastamiento al aterrizar (más gelatinoso en el slime, más contenido en los materiales pesados).

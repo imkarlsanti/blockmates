@@ -112,7 +112,8 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
 | **Encender Fuego (Nether)** | Clic derecho con Mechero o Carga Ígnea. |
 | **Raspar Óxido / Cera** | Clic derecho con cualquier Hacha. |
 | **Encerar Cobre** | Clic derecho con un Panal (Honeycomb). |
-| **Subir a la Cabeza** | Clic derecho sobre el Blockmate con el Silbato (Nivel ≤ 4). Agáchate para bajarlo. |
+| **Subir a la Cabeza** | Clic derecho sobre el Blockmate con el Silbato en la mano principal (Nivel ≤ 4). |
+| **Subir al Hombro** | Igual, con el Silbato en la mano secundaria y la principal vacía (hasta dos, uno por hombro). Agáchate para bajarlos. |
 | **Empaquetar a Ítem** | `Shift + Clic derecho` sobre el Blockmate con el Silbato. |
 
 ---

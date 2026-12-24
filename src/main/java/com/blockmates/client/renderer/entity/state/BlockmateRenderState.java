@@ -23,6 +23,13 @@ public class BlockmateRenderState extends ArmedEntityRenderState {
 	public final ItemStackRenderState fireState = new ItemStackRenderState();
 	/** Agarrado a la cabeza de su dueno (accesorio puesto). */
 	public boolean clinging = false;
+	/** Datos de quien lo carga: sitio, tipo de vuelo, paso y movimiento. */
+	public int carrySlot = 0;
+	public int carryFlight = 0;
+	public float ownerWalkPos = 0.0F;
+	public float ownerWalkAmount = 0.0F;
+	public float ownerVertical = 0.0F;
+	public boolean ownerAirborne = false;
 	/** Semilla estable por entidad para desfasar acciones y parpadeos. */
 	public int seed = 0;
 	/** Ticks restantes de la reaccion de alegria (saltitos) y de celebracion (giro al subir de nivel). */

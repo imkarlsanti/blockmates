@@ -84,12 +84,22 @@ public class BlockmateRenderer extends MobRenderer<BlockmateEntity, BlockmateRen
 		}
 		resolver.updateForTopItem(state.fireState, flame, ItemDisplayContext.FIXED, entity.level(), entity, entity.getId());
 
-		if (entity.isMountedOnOwner() && entity.getOwner() instanceof Player player && player.isFallFlying()) {
-			state.isFallFlying = true;
-			state.flightSpeed = (float) player.getDeltaMovement().length();
-		} else {
-			state.isFallFlying = false;
-			state.flightSpeed = 0.0F;
+		state.carrySlot = entity.getCarrySlot();
+		state.carryFlight = entity.getCarryFlight();
+		state.isFallFlying = state.carryFlight == BlockmateEntity.FLIGHT_ELYTRA;
+		state.flightSpeed = 0.0F;
+		state.ownerWalkAmount = 0.0F;
+		state.ownerVertical = 0.0F;
+		state.ownerAirborne = false;
+		if (entity.isMountedOnOwner() && entity.getOwner() instanceof Player player) {
+			double dx = player.getX() - player.xo;
+			double dy = player.getY() - player.yo;
+			double dz = player.getZ() - player.zo;
+			state.flightSpeed = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+			state.ownerVertical = (float) dy;
+			state.ownerWalkPos = player.walkAnimation.position(partialTicks);
+			state.ownerWalkAmount = Math.min(1.0F, player.walkAnimation.speed(partialTicks));
+			state.ownerAirborne = !player.onGround() && state.carryFlight == BlockmateEntity.FLIGHT_NONE && !player.isInWater();
 		}
 	}
 
