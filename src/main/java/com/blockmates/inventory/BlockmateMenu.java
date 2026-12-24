@@ -2,8 +2,6 @@ package com.blockmates.inventory;
 
 import com.blockmates.Blockmates;
 import com.blockmates.entity.blockmate.BlockmateEntity;
-import com.blockmates.entity.blockmate.BlockmateStation;
-import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -17,11 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class BlockmateMenu extends AbstractContainerMenu {
-
-	/** Los botones de modo usan los ids BUTTON_MODE_BASE + ordinal del modo. */
-	public static final int BUTTON_MODE_BASE = 10;
-	/** Icono de la estación (mesa, yunque, cofre de Ender...) en la caja del modelo. */
-	public static final int BUTTON_STATION = 3;
 
 	private final Container container;
 	private final ContainerData data;
@@ -127,50 +120,6 @@ public class BlockmateMenu extends AbstractContainerMenu {
 
 	public boolean hasChest() {
 		return this.data.get(6) == 1;
-	}
-
-	@Override
-	public boolean clickMenuButton(Player player, int id) {
-		if (this.blockmate == null) {
-			return false;
-		}
-
-		if (id == BUTTON_STATION) {
-			if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-				BlockmateStation.of(this.blockmate.getBlockmateType()).open(this.blockmate, serverPlayer);
-			}
-			// false: este menú ya se cerró al abrir el otro, no hay que sincronizarlo
-			return false;
-		}
-
-		if (id == 0) {
-			this.blockmate.cycleTaskMode(player);
-			return true;
-		} else if (id >= BUTTON_MODE_BASE && id < BUTTON_MODE_BASE + BlockmateEntity.Mode.values().length) {
-			// Un botón por cada modo (Sentado / Seguir / Guardia / Vagar)
-			this.blockmate.chooseTaskMode(BlockmateEntity.Mode.fromId(id - BUTTON_MODE_BASE), player);
-			return true;
-		} else if (id == 1) {
-			this.blockmate.packToItem(player);
-			if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
-				sp.closeContainer();
-			}
-			return true;
-		} else if (id == 2) {
-			if (this.blockmate.getBlockmateLevel() <= 4) {
-				this.blockmate.mountOnOwner(player, false);
-				player.sendOverlayMessage(Component.translatable("blockmates.msg.shoulder"));
-				if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
-					sp.closeContainer();
-				}
-				return true;
-			} else {
-				player.sendOverlayMessage(Component.translatable("blockmates.msg.too_big"));
-				return false;
-			}
-		}
-
-		return false;
 	}
 
 	@Override

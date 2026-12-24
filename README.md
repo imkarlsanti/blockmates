@@ -103,7 +103,7 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
 |---|---|
 | **Domesticar** | Clic derecho con el alimento o material respectivo. |
 | **Modo Guardia** | Ataca a los monstruos que se acerquen a su puesto (radio de 12 bloques). En los demás modos solo defiende a su dueño o responde a quien lo ataca. |
-| **Cambiar de Modo** | Clic derecho con la mano vacía (*Sentado ➔ Seguir ➔ Guardia ➔ Vagar*); el modo actual se ve en su GUI. |
+| **Menú del Blockmate** | Clic derecho con la mano vacía: estación, inventario, subirlo a la cabeza u hombro, modo (*Sentar, Seguir, Guardia, Vagar*) y empaquetar. |
 | **Abrir GUI / Inventario** | `Shift + Clic Derecho` sobre el Blockmate domesticado. |
 | **Adornar con Flor** | Clic derecho con una flor (Blockmate de Césped). |
 | **Retirar Flor** | `Shift + Clic Derecho` con tijeras o mano vacía. |
@@ -120,7 +120,7 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
 
 ## 🧰 Estaciones de Bloque
 
-Abre el inventario de tu Blockmate y haz clic en el icono del bloque, arriba a la derecha de su modelo.
+Haz clic derecho sobre tu Blockmate con la mano vacía y elige el primer botón del menú. Se abre la pantalla normal del juego.
 
 | Blockmate | Función |
 |---|---|
@@ -129,7 +129,7 @@ Abre el inventario de tu Blockmate y haz clic en el icono del bloque, arriba a l
 | Obsidiana | Tu cofre de Ender |
 | Netherite | Mesa de herrería |
 | Diamante | Cortapiedras |
-| Piedra | Horno automático: funde lo que lleva si tiene carbón o carbón vegetal (uno cada 10 s). No funde herramientas ni armaduras |
+| Piedra | Horno: el mismo que el del juego (entrada, combustible y salida); sigue fundiendo aunque cierres la pantalla. No da experiencia |
 
 **Pasivas:** Piedra da Resistencia a su dueño cercano, Hierro da Fuerza, la Obsidiana empuja a quien la golpea y el Diamante gasta la mitad de durabilidad.
 

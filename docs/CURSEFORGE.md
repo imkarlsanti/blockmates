@@ -120,7 +120,7 @@ Los **Blockmates** son pequeñas criaturas leales hechas con los bloques de tu m
 
 ### 🤝 Compañeros que se comportan como mascotas
 - **Domestícalos** con su material favorito y te siguen como un lobo: misma velocidad y **se teletransportan a ti** si te alejas demasiado.
-- **Cuatro modos**: Sentado, Seguir, Guardia y Vagar. Clic derecho con la mano vacía para cambiar (o usa el silbato para cambiar a todos a la vez).
+- **Cuatro modos**: Sentado, Seguir, Guardia y Vagar. Se eligen en su menú (clic derecho con la mano vacía), o usa el silbato para cambiar a todos a la vez.
 - El **modo Guardia** protege un puesto: solo ataca a los monstruos que se acercan. En los demás modos un Blockmate solo te defiende o responde a quien lo ataca.
 - **Suben de nivel** peleando y comiendo: crecen y se hacen más fuertes, con un giro de celebración cada vez.
 
@@ -169,6 +169,11 @@ Minecraft **26.3**, Fabric Loader **0.20.1+**, **Fabric API** y Java **25**.
 
 ## Registro de cambios — 7.3.0
 - Funciones de bloque: maderas = mesa de crafteo, hierro = yunque, obsidiana = cofre de Ender, netherite = herrería, diamante = cortapiedras, piedra = horno automático.
+
+## 7.4.0
+
+- Menú del Blockmate con botones al hacer clic derecho con la mano vacía.
+- El Blockmate de piedra tiene un horno de verdad, con su pantalla.
 - Pasivas nuevas: Resistencia (piedra), Fuerza (hierro), empujón (obsidiana) y menos desgaste (diamante).
 
 ## Registro de cambios — 7.2.0

@@ -1,6 +1,7 @@
 package com.blockmates.client;
 
 import com.blockmates.Blockmates;
+import com.blockmates.client.gui.BlockmateMenuScreen;
 import com.blockmates.client.gui.BlockmateScreen;
 import com.blockmates.client.renderer.entity.BlockmateRenderer;
 import com.blockmates.client.renderer.entity.model.BlockmateModel;
@@ -28,6 +29,7 @@ public class BlockmatesClient implements ClientModInitializer {
 		EntityRendererRegistry.register(Blockmates.BLOCKMATE, BlockmateRenderer::new);
 
 		MenuScreens.register(Blockmates.BLOCKMATE_MENU, BlockmateScreen::new);
+		MenuScreens.register(Blockmates.BLOCKMATE_ACTION_MENU, BlockmateMenuScreen::new);
 
 		// Blockmate "puesto" en la cabeza del jugador (también visible en el inventario)
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {

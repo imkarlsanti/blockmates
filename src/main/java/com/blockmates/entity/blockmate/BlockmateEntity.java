@@ -2,6 +2,7 @@ package com.blockmates.entity.blockmate;
 
 import com.blockmates.Blockmates;
 import com.blockmates.client.renderer.entity.state.WeaponKind;
+import com.blockmates.inventory.BlockmateActionMenu;
 import com.blockmates.inventory.BlockmateMenu;
 import com.blockmates.item.BlockmateItem;
 import net.minecraft.core.BlockPos;
@@ -30,6 +31,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -54,8 +56,6 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
@@ -105,9 +105,8 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	public static final byte EVENT_CELEBRATE = 61;
 	public static final byte EVENT_BLOCK = 62;
 	public int blockTicks = 0;
-	/** Horno del Blockmate de piedra: objetos que aún puede fundir el carbón gastado y avance del actual. */
-	private int smeltCharges = 0;
-	private int smeltProgress = 0;
+	/** Horno del Blockmate de piedra. */
+	private final BlockmateFurnace furnace = new BlockmateFurnace(this);
 	/** Ticks restantes de la animación de alegría / celebración (solo se usan en el cliente). */
 	public int happyTicks = 0;
 	/** Muelles de la animación procedural (solo se actualizan en el cliente). */
@@ -243,65 +242,6 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	 * Un jugador no puede ser vehículo en vanilla (su tipo no es serializable), así que "subirse a la cabeza"
 	 * se implementa siguiendo la posición de la cabeza del dueño en lugar de usar startRiding.
 	 */
-	/**
-	 * Funde lo que lleva en la mochila (un objeto cada 10 segundos) gastando carbón de la propia mochila.
-	 * Sin carbón no toca nada, y nunca funde herramientas ni armaduras.
-	 */
-	private void tickSmelting(ServerLevel level) {
-		if (this.tickCount % 10 != 0) {
-			return;
-		}
-		for (int slot = 2; slot < this.inventory.getContainerSize(); slot++) {
-			ItemStack input = this.inventory.getItem(slot);
-			if (input.isEmpty() || input.isDamageableItem() || fuelValue(input) > 0) {
-				continue;
-			}
-			SingleRecipeInput recipeInput = new SingleRecipeInput(input);
-			var recipe = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, recipeInput, level);
-			if (recipe.isEmpty()) {
-				continue;
-			}
-			if (this.smeltCharges <= 0 && !consumeFuel()) {
-				break;
-			}
-			level.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY() + this.getBbHeight(), this.getZ(), 2, 0.1D, 0.05D, 0.1D, 0.01D);
-			this.smeltProgress += 10;
-			if (this.smeltProgress >= 200) {
-				this.smeltProgress = 0;
-				this.smeltCharges--;
-				ItemStack result = recipe.get().value().assemble(recipeInput);
-				input.shrink(1);
-				ItemStack remaining = addToBackpack(result);
-				if (!remaining.isEmpty()) {
-					dropItem(remaining);
-				}
-				this.playSound(SoundEvents.FURNACE_FIRE_CRACKLE, 0.8F, 1.0F);
-			}
-			return;
-		}
-		this.smeltProgress = 0;
-	}
-
-	private static int fuelValue(ItemStack stack) {
-		if (stack.is(Items.COAL) || stack.is(Items.CHARCOAL)) {
-			return 8;
-		}
-		return stack.is(Items.COAL_BLOCK) ? 80 : 0;
-	}
-
-	private boolean consumeFuel() {
-		for (int slot = 2; slot < this.inventory.getContainerSize(); slot++) {
-			ItemStack stack = this.inventory.getItem(slot);
-			int value = fuelValue(stack);
-			if (value > 0) {
-				stack.shrink(1);
-				this.smeltCharges = value;
-				return true;
-			}
-		}
-		return false;
-	}
-
 	/** El diamante gasta la mitad de durabilidad en herramientas y escudo. */
 	public boolean sparesDurability() {
 		return getBlockmateType() == BlockmateType.DIAMOND && this.getRandom().nextBoolean();
@@ -426,6 +366,10 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	@Override
 	public boolean isPushable() {
 		return !this.isMountedOnOwner() && super.isPushable();
+	}
+
+	public BlockmateFurnace getFurnace() {
+		return furnace;
 	}
 
 	public SimpleContainer getInventory() {
@@ -772,7 +716,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 				tickMountedOnOwner();
 			}
 			if (getBlockmateType() == BlockmateType.STONE && this.level() instanceof ServerLevel serverLevel) {
-				tickSmelting(serverLevel);
+				this.furnace.tick(serverLevel);
 			}
 			BlockmateType type = getBlockmateType();
 			BlockPos pos = this.blockPosition();
@@ -1147,6 +1091,10 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 					}
 					if (!this.level().isClientSide()) {
 						this.setBlockmateType(targetType);
+						if (targetType != BlockmateType.STONE) {
+							Containers.dropContents(this.level(), this, this.furnace);
+							this.furnace.clearContent();
+						}
 						addXp(30);
 						this.level().broadcastEntityEvent(this, (byte) 7);
 						this.level().broadcastEntityEvent(this, EVENT_CELEBRATE);
@@ -1157,10 +1105,10 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 				}
 			}
 
-			// Click derecho normal con mano vacía: alternar modo
-			if (itemstack.isEmpty()) {
+			// Clic derecho con la mano vacía: menú de acciones
+			if (itemstack.isEmpty() && hand == InteractionHand.MAIN_HAND) {
 				if (!this.level().isClientSide()) {
-					cycleTaskMode(player);
+					openActionMenu(player);
 				}
 				return InteractionResult.SUCCESS;
 			}
@@ -1179,10 +1127,18 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		return false;
 	}
 
+	private void openActionMenu(Player player) {
+		player.openMenu(new SimpleMenuProvider((syncId, inventory, user) -> new BlockmateActionMenu(syncId, menuData(), this), getDisplayName()));
+	}
+
 	@Override
 	public AbstractContainerMenu createMenu(int syncId, Inventory playerInv, Player player) {
-		// Datos en vivo: el menú los sincroniza con el cliente mientras está abierto.
-		ContainerData data = new ContainerData() {
+		return new BlockmateMenu(syncId, playerInv, this.inventory, menuData(), this);
+	}
+
+	/** Datos en vivo: el menú los sincroniza con el cliente mientras está abierto. */
+	private ContainerData menuData() {
+		return new ContainerData() {
 			@Override
 			public int get(int index) {
 				return switch (index) {
@@ -1208,7 +1164,6 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 				return 9;
 			}
 		};
-		return new BlockmateMenu(syncId, playerInv, this.inventory, data, this);
 	}
 
 	@Override
@@ -1219,6 +1174,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 			if (getBlockmateType() != BlockmateType.OBSIDIAN || !isTame()) {
 				this.syncEquipmentToInventory();
 				Containers.dropContents(this.level(), this, this.inventory);
+				Containers.dropContents(this.level(), this, this.furnace);
 				if (hasChest()) {
 					this.dropItem(new ItemStack(Items.CHEST));
 				}
@@ -1281,6 +1237,18 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 			}
 		}
 		tag.put("BlockmateInventory", itemsTag);
+
+		ListTag furnaceTag = new ListTag();
+		for (int i = 0; i < this.furnace.getContainerSize(); ++i) {
+			ItemStack stack = this.furnace.getItem(i);
+			if (!stack.isEmpty()) {
+				CompoundTag itemTag = new CompoundTag();
+				itemTag.putByte("Slot", (byte) i);
+				ItemStack.CODEC.encodeStart(ops, stack).result().ifPresent(encoded -> itemTag.put("Item", encoded));
+				furnaceTag.add(itemTag);
+			}
+		}
+		tag.put("BlockmateFurnace", furnaceTag);
 	}
 
 	public void readFromItemCompound(CompoundTag tag) {
@@ -1331,6 +1299,15 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 			}
 			syncInventoryToEquipment();
 		}
+
+		ListTag furnaceTag = tag.getListOrEmpty("BlockmateFurnace");
+		for (int i = 0; i < furnaceTag.size(); ++i) {
+			CompoundTag itemTag = furnaceTag.getCompoundOrEmpty(i);
+			int slot = itemTag.getByteOr("Slot", (byte) 0) & 255;
+			if (slot < this.furnace.getContainerSize() && itemTag.get("Item") instanceof CompoundTag stackTag) {
+				ItemStack.CODEC.parse(ops, stackTag).result().ifPresent(stack -> this.furnace.setItem(slot, stack));
+			}
+		}
 	}
 
 	@Override
@@ -1345,7 +1322,18 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		output.putBoolean("IsWaxed", this.isWaxed());
 		output.putBoolean("HasChest", this.hasChest());
 		output.putBoolean("IsLit", this.isLit());
-		output.putInt("SmeltCharges", this.smeltCharges);
+		for (int i = 0; i < 4; i++) {
+			output.putInt("Furnace" + i, this.furnace.data.get(i));
+		}
+		ValueOutput.ValueOutputList furnaceList = output.childrenList("BlockmateFurnace");
+		for (int i = 0; i < this.furnace.getContainerSize(); ++i) {
+			ItemStack stack = this.furnace.getItem(i);
+			if (!stack.isEmpty()) {
+				ValueOutput itemOut = furnaceList.addChild();
+				itemOut.putByte("Slot", (byte) i);
+				itemOut.store("Item", ItemStack.CODEC, stack);
+			}
+		}
 		output.putString("FlowerHead", this.entityData.get(FLOWER_HEAD));
 
 		if (guardCenterPos != null) {
@@ -1374,7 +1362,17 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		this.setWaxed(input.getBooleanOr("IsWaxed", false));
 		this.setHasChest(input.getBooleanOr("HasChest", false));
 		this.setLit(input.getBooleanOr("IsLit", false));
-		this.smeltCharges = input.getIntOr("SmeltCharges", 0);
+		for (int i = 0; i < 4; i++) {
+			this.furnace.data.set(i, input.getIntOr("Furnace" + i, 0));
+		}
+		input.childrenList("BlockmateFurnace").ifPresent(list -> {
+			for (ValueInput itemIn : list) {
+				int slot = itemIn.getByteOr("Slot", (byte) 0) & 255;
+				if (slot < this.furnace.getContainerSize()) {
+					itemIn.read("Item", ItemStack.CODEC).ifPresent(stack -> this.furnace.setItem(slot, stack));
+				}
+			}
+		});
 		this.entityData.set(FLOWER_HEAD, input.getStringOr("FlowerHead", ""));
 		input.getLong("GuardPos").ifPresent(posLong -> this.guardCenterPos = BlockPos.of(posLong));
 

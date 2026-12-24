@@ -8,6 +8,7 @@ import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.FurnaceMenu;
 import net.minecraft.world.inventory.MenuConstructor;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.inventory.StonecutterMenu;
@@ -16,12 +17,12 @@ import net.minecraft.world.item.Items;
 
 /**
  * Función de bloque vanilla que ofrece cada tipo de Blockmate.
- * Las estaciones con pantalla usan los menús del propio juego; el horno funciona solo (ver BlockmateEntity).
+ * Todas usan las pantallas del propio juego; el horno guarda su estado en el Blockmate (ver BlockmateFurnace).
  */
 public enum BlockmateStation {
 	NONE(null, ""),
 	CRAFTING(Items.CRAFTING_TABLE, "container.crafting"),
-	FURNACE(Items.FURNACE, "blockmates.station.furnace"),
+	FURNACE(Items.FURNACE, "container.furnace"),
 	ANVIL(Items.ANVIL, "container.repair"),
 	ENDER_CHEST(Items.ENDER_CHEST, "container.enderchest"),
 	SMITHING(Items.SMITHING_TABLE, "container.upgrade"),
@@ -86,6 +87,7 @@ public enum BlockmateStation {
 					return isNear(blockmate, p);
 				}
 			};
+			case FURNACE -> (id, inventory, user) -> new FurnaceMenu(id, inventory, blockmate.getFurnace(), blockmate.getFurnace().data);
 			case ENDER_CHEST -> (id, inventory, user) -> ChestMenu.threeRows(id, inventory, user.getEnderChestInventory());
 			default -> null;
 		};
