@@ -1,0 +1,178 @@
+# Blockmates — texto para CurseForge
+
+> Reemplaza `TU_NOMBRE` por tu nombre o usuario antes de publicar (también está en `LICENSE`, `README.md` y `src/main/resources/fabric.mod.json`).
+
+## Datos del proyecto
+
+| Campo | Valor |
+|---|---|
+| **Nombre** | Blockmates |
+| **Versión del juego** | Minecraft 26.3 |
+| **Loader** | Fabric (0.20.1 o superior) |
+| **Dependencia** | Fabric API (obligatoria) |
+| **Java** | 25 |
+| **Lado** | Cliente y servidor |
+| **Licencia** | MIT (código abierto) |
+| **Categorías sugeridas** | Mobs, Adventure and RPG, Utility & QoL |
+| **Etiquetas sugeridas** | pets, companions, tameable, mobs, fabric |
+
+## Resumen (máx. 250 caracteres)
+
+**Español**
+> Compañeros-bloque domesticables que suben de nivel, pelean con armas y escudos, minan, talan y cultivan según su herramienta, guardan tus objetos y se suben a tu cabeza. Basado en Blocklings.
+
+**English**
+> Tameable block companions that level up, fight with weapons and shields, mine, chop and farm depending on their tool, carry your items and ride on your head. Based on Blocklings.
+
+(Los dos tienen menos de 250 caracteres; usa el que prefieras en el campo "Summary".)
+
+---
+
+## Descripción (Markdown / HTML-friendly) — English
+
+# 🧱 Blockmates
+
+**Blockmates** are small, loyal creatures made of the blocks of your world. Tame them, feed them, train them, dress them up and put them to work. Every material has its own personality, strengths and special abilities.
+
+*A modern take built for **Minecraft 26.3** and **Fabric**, based on the original **Blocklings** mod by WillR27.*
+
+## ✨ Features
+
+### 🤝 Companions that behave like pets
+- **Tame** them with their favourite material and they follow you like a wolf: same speed, they keep up with you and **teleport to you** if you get too far.
+- **Four modes**: Sit, Follow, Guard and Wander. Right-click with an empty hand to switch (or use the whistle to change all of them at once).
+- **Guard mode** protects a post: it only attacks monsters that come near it. In every other mode a Blockmate just defends you or fights back.
+- **Level up** by fighting and eating: they grow bigger and stronger, with a little celebration spin every time.
+
+### ⚔️ Fight like a player
+- Equip **swords, axes, pickaxes, shovels, hoes, maces, spears, tridents, bows, crossbows and shields**.
+- Every weapon has **its own animation**: sword slashes, overhead axe chops, a heavy mace smash, spear thrusts, bow drawing, shield blocking with a push… heavier weapons swing slower.
+- Ranged weapons shoot arrows; shields block frontal attacks (and an axe will disable them!).
+
+### ⛏️ They work with the tool in their hand
+No extra mode needed. Give them a tool and they'll get busy when they're free and close to you (or to their post):
+- **Pickaxe** → mines nearby ores
+- **Axe** → chops trees (never your buildings)
+- **Hoe** → harvests ripe crops and replants them
+- **Shovel** → digs sand, gravel and clay
+
+Everything they collect goes straight into their own **9-slot inventory**.
+
+### 🎒 A proper inventory
+A horse-style GUI: two slots for a weapon/tool/shield, their live model with **level, health and XP**, and their inventory. Add a **chest or barrel** to give them a visible backpack that picks up items around them.
+
+### 🧗 Wear them on your head
+Pick them up with the **whistle** to carry them on your head (levels 1–4). They cling to you, show up on your player in the inventory screen, and strike an aerodynamic pose when you glide with an elytra. Or **pack** them into an item with all their data and take them anywhere.
+
+### 🌸 Customise
+Put any flower on a Grass Blockmate's head. Light the heads of Nether-wood Blockmates with real fire that lights up the area around them.
+
+## 🧭 The family
+
+| Type | Highlights |
+|---|---|
+| **Grass / Dirt** | Starter pal, turns dirt into grass, flower crown |
+| **Woods** (Oak, Birch, Spruce, Jungle, Acacia, Dark Oak, Mangrove, Cherry) | Feed each other any wood, self-healing, unique leaf and spore particles |
+| **Crimson & Warped** | Fire-proof, can be set ablaze: burn enemies and light up like a torch |
+| **Stone** | Early-game tank |
+| **Iron** | Balanced and sturdy |
+| **Gold** | Speed aura for you, calms Piglins |
+| **Diamond** | Devastating critical hits |
+| **Netherite** | The strongest hitter and very durable (second only to Obsidian) |
+| **Obsidian** | The "walking safe": fire-proof, and instead of dying it collapses into a dormant core that keeps its level and every item |
+| **Copper** | Slowly oxidises through 4 stages (slower but tougher); scrape with an axe, protect with honeycomb. Fully oxidised it becomes a statue |
+| **Slime & Honey** | Sticky attacks, heals in combat, loot magnet |
+| **Sculk** | Cave radar: makes monsters glow through walls, absorbs XP |
+| **Glowstone** | A walking torch, gives you Night Vision |
+| **Lapis** | Every hit drops extra XP |
+| **Emerald** | Hero of the Village + Luck for you |
+
+## 🎺 The Whistle
+Craft it with sticks and iron ingots.
+- **Use**: calls every tamed Blockmate within 32 blocks to you.
+- **Sneak + use**: switches the mode of all of them.
+- **Use on a Blockmate**: puts it on your head. **Sneak + use on a Blockmate**: packs it into an item.
+
+## 📥 Requirements
+- Minecraft **26.3**
+- Fabric Loader **0.20.1+**
+- **Fabric API**
+- Java **25**
+
+## 🤝 Credits
+- **WillR27** — creator of the original **Blocklings** mod this project is based on. Thank you for the idea and the foundation!
+- **Claude (Anthropic)** — wrote the code: the rewrite for Minecraft 26.3 / Fabric, the new mechanics, animations, GUI and docs.
+- **TU_NOMBRE** — idea, project direction and testing (*vibe coding*).
+- Some textures are derived from Minecraft's own textures (© Mojang AB / Microsoft). Not affiliated with Mojang or Microsoft.
+
+## 📜 License
+**MIT — open source.** Anyone may use, modify, redistribute and include it in modpacks, as long as the copyright notice and license are kept. Contributions and forks are welcome!
+
+---
+
+## Descripción — Español
+
+# 🧱 Blockmates
+
+Los **Blockmates** son pequeñas criaturas leales hechas con los bloques de tu mundo. Domestícalos, aliméntalos, entrénalos, vístelos y ponlos a trabajar. Cada material tiene su propia personalidad, fortalezas y habilidades especiales.
+
+*Una versión moderna creada para **Minecraft 26.3** y **Fabric**, basada en el mod original **Blocklings** de WillR27.*
+
+## ✨ Características
+
+### 🤝 Compañeros que se comportan como mascotas
+- **Domestícalos** con su material favorito y te siguen como un lobo: misma velocidad y **se teletransportan a ti** si te alejas demasiado.
+- **Cuatro modos**: Sentado, Seguir, Guardia y Vagar. Clic derecho con la mano vacía para cambiar (o usa el silbato para cambiar a todos a la vez).
+- El **modo Guardia** protege un puesto: solo ataca a los monstruos que se acercan. En los demás modos un Blockmate solo te defiende o responde a quien lo ataca.
+- **Suben de nivel** peleando y comiendo: crecen y se hacen más fuertes, con un giro de celebración cada vez.
+
+### ⚔️ Pelean como un jugador
+- Equípales **espadas, hachas, picos, palas, azadas, mazos, lanzas, tridentes, arcos, ballestas y escudos**.
+- Cada arma tiene **su propia animación**: tajos de espada, hachazos desde arriba, el golpe pesado del mazo, estocadas de lanza, arco tensado, escudo que bloquea con un empujón… las armas pesadas son más lentas.
+- Las armas a distancia disparan flechas; los escudos bloquean ataques frontales (¡y un hacha los desactiva!).
+
+### ⛏️ Trabajan con la herramienta que llevan
+Sin un modo extra: dales una herramienta y se ponen manos a la obra cuando están libres y cerca de ti (o de su puesto):
+- **Pico** → mina menas cercanas
+- **Hacha** → tala árboles (nunca tus construcciones)
+- **Azada** → cosecha cultivos maduros y los replanta
+- **Pala** → cava arena, grava y arcilla
+
+Todo lo que recogen va directo a su **inventario de 9 ranuras**.
+
+### 🎒 Un inventario como debe ser
+GUI estilo caballo: dos ranuras para arma/herramienta/escudo, su modelo en vivo con **nivel, vida y XP**, y su inventario. Con un **cofre o barril** les pones una mochila visible que recoge los objetos cercanos.
+
+### 🧗 Póntelos en la cabeza
+Recógelos con el **silbato** para llevarlos en la cabeza (niveles 1–4). Van agarrados a ti, aparecen en tu personaje en el inventario y adoptan una pose aerodinámica al planear con elytras. O **empaquétalos** en un ítem con todos sus datos y llévatelos a cualquier parte.
+
+### 🌸 Personaliza
+Ponle cualquier flor en la cabeza al Blockmate de Césped. Enciende la cabeza de los Blockmates de madera del Nether con fuego real que ilumina a su alrededor.
+
+## 🎺 El Silbato
+Se fabrica con palos y lingotes de hierro.
+- **Usar**: llama a todos tus Blockmates domesticados en 32 bloques.
+- **Agachado + usar**: cambia el modo de todos a la vez.
+- **Usar sobre un Blockmate**: lo sube a tu cabeza. **Agachado + usar sobre un Blockmate**: lo empaqueta en un ítem.
+
+## 📥 Requisitos
+Minecraft **26.3**, Fabric Loader **0.20.1+**, **Fabric API** y Java **25**.
+
+## 🤝 Créditos
+- **WillR27** — creador del mod original **Blocklings**, en el que se basa este proyecto. ¡Gracias por la idea y la base!
+- **Claude (Anthropic)** — programó el código: la reescritura para Minecraft 26.3 / Fabric, las nuevas mecánicas, animaciones, GUI y documentación.
+- **TU_NOMBRE** — idea, dirección del proyecto y pruebas (*vibe coding*).
+- Parte de las texturas derivan de las del propio Minecraft (© Mojang AB / Microsoft). No afiliado a Mojang ni a Microsoft.
+
+## 📜 Licencia
+**MIT — código abierto.** Cualquiera puede usarlo, modificarlo, redistribuirlo e incluirlo en modpacks conservando el aviso de copyright y la licencia. ¡Se aceptan contribuciones y forks!
+
+---
+
+## Registro de cambios — 7.1.0
+- Brazos: ya no se separan del cuerpo al caminar, atacar o hacer gestos.
+- Animación procedural: inercia al arrancar y frenar, inclinación al girar, brazos que flotan al caer y aplastamiento al aterrizar (más gelatinoso en el slime, más contenido en los materiales pesados).
+
+## Registro de cambios — 7.0.0
+- Primera versión de **Blockmates**: reescritura para Minecraft 26.3 y Fabric 0.20.1.
+- GUI estilo caballo, trabajo por herramienta, animaciones por arma, Blockmate sobre la cabeza, modo Guardia acotado y nuevos tipos (cobre, slime y miel, sculk, maderas del Nether…).

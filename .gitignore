@@ -1,0 +1,14 @@
+# Compilación y cachés
+build/
+.gradle/
+out/
+run/
+logs/
+# IDE y sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+# Claude Code (ajustes locales)
+.claude/

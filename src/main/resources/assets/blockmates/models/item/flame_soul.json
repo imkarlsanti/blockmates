@@ -1,0 +1,22 @@
+{
+  "textures": {
+    "fire": "minecraft:block/soul_fire_0",
+    "particle": "minecraft:block/soul_fire_0"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 8], "to": [16, 16, 8],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#fire" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#fire" }
+      }
+    },
+    {
+      "from": [8, 0, 0], "to": [8, 16, 16],
+      "faces": {
+        "east": { "uv": [0, 0, 16, 16], "texture": "#fire" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#fire" }
+      }
+    }
+  ]
+}

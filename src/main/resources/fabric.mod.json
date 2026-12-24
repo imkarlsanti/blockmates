@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "blockmates",
+	"version": "${version}",
+	"name": "Blockmates",
+	"description": "Tameable block companions that level up, fight with weapons and shields, work with tools, carry your items and ride on your head. Based on the Blocklings mod by WillR27; code by Claude (Anthropic), directed by TU_NOMBRE.",
+	"authors": [
+		"TU_NOMBRE (idea, direction and testing)",
+		"Claude by Anthropic (code)"
+	],
+	"contributors": [
+		"WillR27 (original Blocklings mod this project is based on)"
+	],
+	"contact": {
+		"homepage": "https://www.curseforge.com/minecraft/mc-mods/blockmates",
+		"sources": "https://github.com/imkarlsanti/blockmates",
+		"issues": "https://github.com/imkarlsanti/blockmates/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/blockmates/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.blockmates.Blockmates"
+		],
+		"client": [
+			"com.blockmates.client.BlockmatesClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

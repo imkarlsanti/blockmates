@@ -1,0 +1,147 @@
+# 🧱 Blockmates — Modern Reborn (Minecraft 26.3 / Fabric 0.20.1)
+
+¡Los compañeros más leales, adorables y protectores regresan completamente renovados para la última era de Minecraft! **Blockmates** es una reimaginación moderna creada desde cero para **Fabric Loader 0.20.1** y **Minecraft 26.3** (Java 25).
+
+Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia: cuídalos, aliméntalos, entrénalos en combate, equípalos con armas y escudos como a un verdadero jugador, adórnalos con flores, colócales mochilas en la espalda y desbloquea poderosas habilidades según su material.
+
+---
+
+## 🌟 Novedades Destacadas
+
+* ⚔️ **Jugabilidad y Combate como un Jugador:**
+  * **Armas en la mano principal:** Equipa espadas, hachas de combate, picos, tridentes, arcos o ballestas en su brazo derecho. Si tiene un arma a distancia, disparará flechas con precisión.
+  * **Uso de Escudos en la mano secundaria:** Puede bloquear activamente ataques frontales y absorber daño a expensas de la durabilidad del escudo. ¡Cuidado! Si un mob lo ataca con un hacha, deshabilitará su guardia por 5 segundos con el sonido auténtico de ruptura de escudo.
+* ⛏️ **Trabajo según la Herramienta (sin modo propio):**
+  * Lo que lleva en la mano principal decide qué hace cuando está libre (sin pelear, no sentado, y cerca de ti en modo Seguir o de su puesto en modo Guardia):
+    * **Pico:** mina menas cercanas (carbón, hierro, cobre, oro, lapislázuli, redstone, diamante, esmeralda y las del Nether), solo las que ese pico puede recoger.
+    * **Hacha:** tala árboles (solo troncos con hojas cerca, nunca construcciones).
+    * **Azada:** cosecha cultivos maduros y los replanta; también calabazas y sandías.
+    * **Pala:** cava arena, grava y arcilla.
+  * Camina hasta el bloque, tarda según la dureza y la herramienta, gasta durabilidad, gana XP y guarda los objetos en su inventario (lo que no cabe cae al suelo).
+* 🎭 **Animaciones por Arma:** cada espada, hacha, pico, pala, azada, mazo, lanza, tridente, arco, ballesta y escudo tiene su propio golpe o postura; las armas pesadas son más lentas.
+* 🌸 **Adornos Florales en la Cabeza (Blockmate de Césped / Tierra):**
+  * Dale cualquier flor vainilla con clic derecho y la portará sobre su cabeza como un adorno 3D.
+  * ¿Quieres quitársela o cambiarla? Hazle `Shift + Clic derecho` con unas tijeras o con la mano vacía.
+* 🍂 **Hojas y Esporas Reales para TODAS las Maderas:**
+  * No solo el Cerezo suelta pétalos flotantes (`CHERRY_LEAVES`); **cada madera tiene sus propias partículas características**:
+    * **Abedul:** Hojas doradas de álamo (`YELLOW_POPLAR_LEAVES`).
+    * **Acacia:** Hojas anaranjadas (`ORANGE_POPLAR_LEAVES`).
+    * **Jungla:** Esporas de flor floreciente (`FALLING_SPORE_BLOSSOM`).
+    * **Manglar:** Esporas aéreas de manglar (`SPORE_BLOSSOM_AIR`).
+    * **Carmesí:** Esporas carmesí brillantes del Nether (`CRIMSON_SPORE`).
+    * **Distorsionado:** Esporas turquesa del Nether (`WARPED_SPORE`).
+    * **Roble, Roble Oscuro y Abeto:** Follaje forestal (`PALE_OAK_LEAVES`).
+* 🎒 **Inventario Propio y Mochila (Cofre o Barril):**
+  * Su GUI es como la del caballo: dos ranuras a la izquierda (un arma, herramienta o escudo cada una), su modelo en el centro con su nivel, vida y XP, y a la derecha su inventario de 9 ranuras, siempre disponible.
+  * Hazle clic derecho con un cofre o barril para ponerle una mochila visible en la espalda: con ella recoge automáticamente los objetos que caen cerca.
+* 🧗 **Transporte en el Hombro / Cabeza & Vuelo con Elytras:**
+  * Súbelo a tu cabeza cuando sea pequeño (Nivel ≤ 4) para cruzar ríos o explorar cuevas: va agarrado a ti como un accesorio y se ve en tu inventario. Agáchate para bajarlo.
+  * ¡Si planeas con tus **Elytras**, tu Blockmate adoptará una pose aerodinámica contra el viento!
+* 📦 **Empaquetado Portátil ("Pocket Blockmate"):**
+  * Guárdalo como un cubo en tu inventario con el Silbato, con todos sus datos NBT, nivel y botín protegidos, ideal para cruzar portales del Nether o viajar distancias kilométricas.
+
+---
+
+## 🧭 Catálogo de Variantes y Habilidades
+
+### 🌿 1. Los Compañeros de Inicio
+* **Césped / Tierra:**
+  * El primer amigo que encontrarás. Se domestica fácilmente con flores, semillas o tierra.
+  * Transforma gradualmente la tierra infértil que pisa en bloques de césped fértil.
+  * ¡Personalizable con cualquier flor en su cabeza!
+* **Familia de las Maderas (*"Madera es Madera"*):**
+  * Incluye Roble, Abedul, Abeto, Jungla, Acacia, Roble Oscuro, Manglar y Cerezo.
+  * **Alimentación Universal:** Todas las maderas se alimentan entre sí con cualquier madera del juego (troncos, tablas, brotes o palos).
+  * **Auto-regeneración:** Curan sus heridas pasivamente con el tiempo.
+  * **Maderas del Nether (Carmesí y Distorsionada):**
+    * Inmunes al fuego y la lava.
+    * **Fuego en la cabeza encendible:** Hazles clic derecho con un Mechero o Carga Ígnea para prenderles una llama real en la cabeza (fuego normal en el Carmesí, fuego de almas en el Distorsionado); sus ataques quemarán a los enemigos durante 4 segundos y la llama ilumina como una antorcha móvil.
+    * Son, junto con la Obsidiana, los únicos que resisten el fuego, y los únicos que pueden prender a sus enemigos.
+    * **Extinción con Agua:** El fuego se apaga automáticamente al entrar en agua, lluvia o mares.
+
+---
+
+### ⚔️ 2. Línea de Minerales (Progresión y Combate)
+* **Piedra / Deepslate:** El tanque accesible para el juego temprano.
+* **Hierro:** Excelente armadura y balance para tus primeras incursiones en cuevas.
+* **Oro:** Concede a su dueño un **aura constante de Velocidad** y **pacifica a los Piglins del Nether** para que no te ataquen mientras esté a tu lado.
+* **Diamante:** Asesta **golpes críticos demoledores** con partículas brillantes y daño amplificado.
+* **Netherite:** El titán ofensivo supremo. El que más fuerte golpea de todos y uno de los más duraderos, con gran resistencia al empuje (Knockback). No es inmune al fuego ni prende a sus enemigos, y en resistencia total lo supera el Blockmate de Obsidiana.
+
+---
+
+### ⚡ 3. Variantes con Mecánicas Especiales Únicas
+
+#### 🥉 El Blockmate de Cobre (Óxido, Hacha y Panal)
+* **Oxidación Progresiva:** Con el tiempo avanza por 4 fases (Normal ➔ Expuesto ➔ Degradado ➔ Oxidado). Cada nivel reduce su velocidad de movimiento un 10%, pero incrementa su armadura un 15%.
+* **Estatua Inmóvil de Cobre:** Al alcanzar el 100% de óxido (totalmente verde), se transforma en una **estatua pétrea inmóvil**: su velocidad pasa a 0 y gana +12 puntos de armadura.
+* **Raspado con Hacha:** Haz clic derecho con cualquier hacha para raspar el óxido, descongelar la estatua y devolverle su velocidad con el sonido clásico de raspado.
+* **Encerado con Panal:** Dale un Panal (Honeycomb) para bloquear permanentemente su etapa estética preferida.
+
+#### 🍯 El Híbrido de Slime y Miel
+* Una criatura gelatinosa mitad baba verde y mitad miel dorada elaborada con ambos materiales.
+* Se alimenta indistintamente con bolas de slime, bloques de baba, miel o panales.
+* **Ataque Pegajoso:** Aplica lentitud severa a sus objetivos y se cura a sí mismo en combate.
+* **Imán de Botín:** Atrae y recoge automáticamente los ítems y minerales sueltos en el suelo hacia sí mismo.
+
+#### 🛡️ Obsidiana: *"La Caja Fuerte con Patas"*
+* Inmune al fuego, la lava y el daño por calor.
+* **Núcleo Colapsado (Inmortalidad Exclusiva):** Cuando su salud llega a 0 en combate o cae en un mar de lava, **no desaparece**: se colapsa en un bloque indestructible en el suelo llamado **Núcleo de Blockmate Dormido**.
+* **Protección Total de Botín:** Guarda intactos su nivel, nombre y **todo el contenido de su inventario de 9 espacios**. Solo debes hacer clic derecho en el suelo para revivirlo sano y salvo.
+
+#### 🔮 Utilidades Mágicas y Tácticas
+* **Sculk (Radar de Cuevas):** Detecta vibraciones hostiles tras las paredes en un radio de 16 bloques, emite partículas sónicas y aplica el contorno brillante (**Glowing**) a los monstruos para que nunca te tomen por sorpresa. Además, devora orbes de experiencia cercanos para subir de nivel.
+* **Glowstone (Antorcha Móvil):** Ilumina dinámicamente el área donde camina (Nivel 15 de luz) y otorga Visión Nocturna constante a su dueño.
+* **Lapis Lázuli (Catalizador de XP):** Cada golpe exitoso genera orbes de experiencia adicionales, ideal para granjas y encantamientos.
+* **Esmeralda (Suerte del Héroe):** Concede los efectos de **Héroe de la Aldea** y **Suerte** a su dueño.
+
+---
+
+## 🎮 Controles e Interacción
+
+| Acción | Método en el Juego |
+|---|---|
+| **Domesticar** | Clic derecho con el alimento o material respectivo. |
+| **Modo Guardia** | Ataca a los monstruos que se acerquen a su puesto (radio de 12 bloques). En los demás modos solo defiende a su dueño o responde a quien lo ataca. |
+| **Cambiar de Modo** | Clic derecho con la mano vacía (*Sentado ➔ Seguir ➔ Guardia ➔ Vagar*); el modo actual se ve en su GUI. |
+| **Abrir GUI / Inventario** | `Shift + Clic Derecho` sobre el Blockmate domesticado. |
+| **Adornar con Flor** | Clic derecho con una flor (Blockmate de Césped). |
+| **Retirar Flor** | `Shift + Clic Derecho` con tijeras o mano vacía. |
+| **Equipar Armas / Escudos** | Clic derecho con el arma/herramienta/escudo, o colócalos en sus dos ranuras de la GUI. |
+| **Equipar Mochila** | Clic derecho con un Cofre o Barril (mochila visible que recoge objetos cercanos). |
+| **Encender Fuego (Nether)** | Clic derecho con Mechero o Carga Ígnea. |
+| **Raspar Óxido / Cera** | Clic derecho con cualquier Hacha. |
+| **Encerar Cobre** | Clic derecho con un Panal (Honeycomb). |
+| **Subir a la Cabeza** | Clic derecho sobre el Blockmate con el Silbato (Nivel ≤ 4). Agáchate para bajarlo. |
+| **Empaquetar a Ítem** | `Shift + Clic derecho` sobre el Blockmate con el Silbato. |
+
+---
+
+## 🎺 Silbato de Blockmate
+
+Crea el **Silbato de Blockmate** en la mesa de crafteo para convocar a todos tus compañeros domesticados en un radio de 32 bloques:
+* Clic derecho normal: los despierta y los teletransporta a tu posición con partículas de portal.
+* `Shift + Clic derecho`: alterna el modo de comportamiento de todos tus Blockmates a la vez.
+
+---
+
+## 📥 Requisitos e Instalación
+
+1. **Minecraft 26.3**.
+2. **[Fabric Loader](https://fabricmc.net/)** (versión `0.20.1` o superior).
+3. **[Fabric API](https://modrinth.com/mod/fabric-api)** (obligatorio).
+4. **Java 25**.
+5. ¡Coloca el archivo `.jar` en tu carpeta `.minecraft/mods` y disfruta!
+
+---
+
+## 🤝 Créditos
+
+* **WillR27** — creador del mod original **Blocklings**, en el que se basa este proyecto. ¡Gracias por la idea, el concepto y la base!
+* **Claude (Anthropic)** — programó el código del mod (reescritura para Minecraft 26.3 y Fabric 0.20.1, nuevas mecánicas, animaciones, GUI y documentación).
+* **TU_NOMBRE** — idea, dirección del proyecto y pruebas (*vibe coding*).
+* Parte de las texturas derivan de las texturas del propio Minecraft (© Mojang AB / Microsoft). Este proyecto no está afiliado a Mojang ni a Microsoft.
+
+## 📜 Licencia
+
+Licencia **MIT** (ver el archivo `LICENSE`): código abierto. Cualquiera puede usarlo, modificarlo, redistribuirlo e incluirlo en modpacks, conservando el aviso de copyright y la licencia.
