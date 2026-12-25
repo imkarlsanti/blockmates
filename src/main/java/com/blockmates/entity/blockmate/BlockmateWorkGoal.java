@@ -117,6 +117,8 @@ public class BlockmateWorkGoal extends Goal {
 		this.breakTicks = 0;
 		this.breakTotal = 0;
 		this.stuckTicks = 0;
+		// Mientras trabaja te sigue de más lejos (no deja la tarea a medias por cada paso que das)
+		this.blockmate.setWorking(true);
 		if (this.path != null) {
 			this.blockmate.getNavigation().moveTo(this.path, 1.0D);
 		}
@@ -130,6 +132,7 @@ public class BlockmateWorkGoal extends Goal {
 		this.target = null;
 		this.path = null;
 		this.blockmate.getNavigation().stop();
+		this.blockmate.setWorking(false);
 	}
 
 	@Override

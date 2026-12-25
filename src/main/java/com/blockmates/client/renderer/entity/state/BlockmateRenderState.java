@@ -1,5 +1,6 @@
 package com.blockmates.client.renderer.entity.state;
 
+import com.blockmates.client.anim.BlockmatePose;
 import com.blockmates.entity.blockmate.BlockmateType;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -12,8 +13,6 @@ public class BlockmateRenderState extends ArmedEntityRenderState {
 	public boolean isLit = false;
 	public boolean isFrozenStatue = false;
 	public boolean isSitting = false;
-	public boolean isFallFlying = false;
-	public float flightSpeed = 0.0F;
 	public int level = 1;
 	public int hp = 10;
 	public int maxHp = 10;
@@ -21,23 +20,11 @@ public class BlockmateRenderState extends ArmedEntityRenderState {
 	public final ItemStackRenderState flowerState = new ItemStackRenderState();
 	public final ItemStackRenderState chestState = new ItemStackRenderState();
 	public final ItemStackRenderState fireState = new ItemStackRenderState();
-	/** Agarrado a la cabeza de su dueno (accesorio puesto). */
+	/** Cargado por su dueño (en la cabeza o en un hombro): lo dibuja la capa del jugador, sin nada en las manos. */
 	public boolean clinging = false;
-	/** Datos de quien lo carga: sitio, tipo de vuelo, paso y movimiento. */
+	/** Dónde va cargado y cómo vuela quien lo lleva (constantes CARRY_ y FLIGHT_ de BlockmateEntity). */
 	public int carrySlot = 0;
 	public int carryFlight = 0;
-	public float ownerWalkPos = 0.0F;
-	public float ownerWalkAmount = 0.0F;
-	public float ownerVertical = 0.0F;
-	public boolean ownerAirborne = false;
-	/** Semilla estable por entidad para desfasar acciones y parpadeos. */
-	public int seed = 0;
-	/** Ticks restantes de la reaccion de alegria (saltitos) y de celebracion (giro al subir de nivel). */
-	public int happyTicks = 0;
-	public int celebrateTicks = 0;
-	public boolean airborne = false;
-	public boolean lowHealth = false;
-	public boolean sleepy = false;
 	/** Objeto de la mano principal y de la secundaria (determina la animación de cada arma, herramienta o escudo). */
 	public WeaponKind mainKind = WeaponKind.NONE;
 	public WeaponKind offKind = WeaponKind.NONE;
@@ -45,9 +32,6 @@ public class BlockmateRenderState extends ArmedEntityRenderState {
 	public boolean aggressive = false;
 	/** Ticks restantes del empujón del escudo al bloquear un golpe. */
 	public int blockTicks = 0;
-	/** Valores de la animación procedural ya interpolados para este fotograma. */
-	public float motionSquash = 0.0F;
-	public float motionPitch = 0.0F;
-	public float motionRoll = 0.0F;
-	public float motionArms = 0.0F;
+	/** La animación procedural de este cuadro (la calcula BlockmateAnimator, una por Blockmate). */
+	public final BlockmatePose anim = new BlockmatePose();
 }

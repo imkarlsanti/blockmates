@@ -1,5 +1,6 @@
 package com.blockmates.client.renderer.entity.layer;
 
+import com.blockmates.client.BlockmateCarried;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.blockmates.client.renderer.entity.BlockmateRenderer;
 import com.blockmates.client.renderer.entity.model.BlockmateModel;
@@ -8,7 +9,6 @@ import com.blockmates.entity.blockmate.BlockmateEntity;
 import com.blockmates.entity.blockmate.BlockmateType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
 
 import java.util.List;
 
@@ -40,36 +39,32 @@ public class BlockmateWornLayer extends RenderLayer<AvatarRenderState, PlayerMod
 		if (state.isInvisible) {
 			return;
 		}
-		ClientLevel level = Minecraft.getInstance().level;
-		if (level == null) {
-			return;
-		}
-		Entity wearer = level.getEntity(state.id);
-		if (wearer == null) {
-			return;
-		}
-
-		List<BlockmateEntity> worn = level.getEntitiesOfClass(BlockmateEntity.class, wearer.getBoundingBox().inflate(0.5D, 1.0D, 0.5D),
-				blockmate -> blockmate.isMountedOnOwner() && blockmate.isOwnedBy((net.minecraft.world.entity.LivingEntity) wearer));
-		if (worn.isEmpty()) {
-			return;
-		}
+		// Por dueño, no por posición: el Blockmate del cliente va un poco por detrás cuando corres, saltas o vuelas
+		List<BlockmateEntity> worn = BlockmateCarried.on(state.id);
 		for (BlockmateEntity blockmate : worn) {
-			submitWorn(blockmate, poseStack, collector, packedLight, state);
+			if (!blockmate.isRemoved() && blockmate.isMountedOnOwner()) {
+				submitWorn(blockmate, poseStack, collector, packedLight, state);
+			}
 		}
 	}
 
 	private void submitWorn(BlockmateEntity blockmate, PoseStack poseStack, SubmitNodeCollector collector, int packedLight, AvatarRenderState state) {
+		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		BlockmateRenderState blockmateState = new BlockmateRenderState();
-		blockmateState.ageInTicks = state.ageInTicks;
+		blockmateState.ageInTicks = blockmate.tickCount + partial;
 		blockmateState.x = blockmate.getX();
 		blockmateState.z = blockmate.getZ();
-		BlockmateRenderer.extractBlockmateState(blockmate, blockmateState, this.itemModelResolver, state.ageInTicks - (float) Math.floor(state.ageInTicks));
+		BlockmateRenderer.extractBlockmateState(blockmate, blockmateState, this.itemModelResolver, partial);
 		blockmateState.clinging = true;
 		blockmateState.lightCoords = packedLight;
 
 		float scale = (float) blockmate.getScale();
 		int slot = blockmate.getCarrySlot();
+		if (slot != BlockmateEntity.CARRY_HEAD) {
+			// En el hombro mira hacia donde miras tú (en la cabeza ya gira con ella)
+			blockmateState.yRot = state.yRot;
+			blockmateState.xRot = state.xRot;
+		}
 
 		poseStack.pushPose();
 		if (slot == BlockmateEntity.CARRY_HEAD) {

@@ -6,12 +6,16 @@ import com.blockmates.inventory.BlockmateActionMenu;
 import com.blockmates.inventory.BlockmateMenu;
 import com.blockmates.item.BlockmateItem;
 import com.blockmates.item.BlockmateWhistleItem;
+import com.blockmates.network.OpenBlockmateMenuPayload;
 import com.blockmates.recipe.BlockmateCraftingRecipe;
 import com.blockmates.recipe.BlockmateSmithingRecipe;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,6 +27,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -146,5 +151,17 @@ public class Blockmates implements ModInitializer {
 			}
 		});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(BLOCKMATE_WHISTLE));
+
+		// Tecla del menú (cliente -> servidor)
+		PayloadTypeRegistry.serverboundPlay().register(OpenBlockmateMenuPayload.TYPE, OpenBlockmateMenuPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(OpenBlockmateMenuPayload.TYPE,
+				(payload, context) -> OpenBlockmateMenuPayload.handle(payload, context.player()));
+
+		// Si su dueño cruza un portal con él en la cabeza o en el hombro, viaja con él
+		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> {
+			for (BlockmateEntity blockmate : origin.getEntities(EntityTypeTest.forClass(BlockmateEntity.class), b -> b.isCarriedBy(player))) {
+				blockmate.followCarrierTo(player, destination);
+			}
+		});
 	}
 }

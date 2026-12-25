@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** El menú de acciones del Blockmate (sin ranuras): cada botón de la pantalla llega aquí, al servidor. */
 public class BlockmateActionMenu extends AbstractContainerMenu {
-	public static final int STATION = 0, INVENTORY = 1, HEAD = 2, SHOULDER = 3, PACK = 4;
+	public static final int STATION = 0, INVENTORY = 1, HEAD = 2, SHOULDER = 3, PACK = 4, DISMOUNT = 5;
 	/** Un botón por modo: MODE_BASE + ordinal. */
 	public static final int MODE_BASE = 10;
 
@@ -23,13 +23,13 @@ public class BlockmateActionMenu extends AbstractContainerMenu {
 
 	// Cliente
 	public BlockmateActionMenu(int syncId, Inventory playerInventory) {
-		this(syncId, new SimpleContainerData(9), null);
+		this(syncId, new SimpleContainerData(BlockmateEntity.MENU_DATA_COUNT), null);
 	}
 
 	// Servidor
 	public BlockmateActionMenu(int syncId, ContainerData data, BlockmateEntity blockmate) {
 		super(Blockmates.BLOCKMATE_ACTION_MENU, syncId);
-		checkContainerDataCount(data, 9);
+		checkContainerDataCount(data, BlockmateEntity.MENU_DATA_COUNT);
 		this.data = data;
 		this.blockmate = blockmate;
 		this.addDataSlots(data);
@@ -49,6 +49,11 @@ public class BlockmateActionMenu extends AbstractContainerMenu {
 
 	public int getMaxHealth() {
 		return this.data.get(5);
+	}
+
+	/** Dónde lo llevas ahora (BlockmateEntity.CARRY_NONE si va por su cuenta). */
+	public int getCarrySlot() {
+		return this.data.get(9);
 	}
 
 	public int getBlockmateEntityId() {
@@ -73,6 +78,10 @@ public class BlockmateActionMenu extends AbstractContainerMenu {
 			}
 			case HEAD, SHOULDER -> {
 				boolean shoulder = id == SHOULDER;
+				if (this.blockmate.isMountedOnOwner()) {
+					// Ya lo llevas: se cambia de sitio (de la cabeza al hombro o al revés)
+					this.blockmate.dismountFromOwner();
+				}
 				if (this.blockmate.getBlockmateLevel() > 4) {
 					player.sendOverlayMessage(Component.translatable("blockmates.msg.too_big"));
 				} else if (this.blockmate.mountOnOwner(player, shoulder)) {
@@ -81,6 +90,13 @@ public class BlockmateActionMenu extends AbstractContainerMenu {
 					player.sendOverlayMessage(Component.translatable("blockmates.msg.no_room"));
 				}
 				serverPlayer.closeContainer();
+			}
+			case DISMOUNT -> {
+				serverPlayer.closeContainer();
+				if (this.blockmate.isMountedOnOwner()) {
+					this.blockmate.dismountFromOwner();
+					player.sendOverlayMessage(Component.translatable("blockmates.msg.dismounted"));
+				}
 			}
 			case PACK -> {
 				serverPlayer.closeContainer();

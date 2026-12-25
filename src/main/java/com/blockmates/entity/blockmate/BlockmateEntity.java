@@ -26,6 +26,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -45,7 +46,11 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Inventory;
@@ -64,11 +69,13 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -86,31 +93,51 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	private static final EntityDataAccessor<String> FLOWER_HEAD = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<Integer> CARRY_SLOT = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> CARRY_FLIGHT = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.INT);
+	/** Mira con interés lo que su dueño tiene en la mano (su comida o el silbato), como el lobo que pide. */
+	private static final EntityDataAccessor<Boolean> INTERESTED = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.BOOLEAN);
 
 	/** Dónde va cargado (getCarrySlot) y cómo está volando quien lo carga (getCarryFlight). */
 	public static final int CARRY_NONE = 0, CARRY_HEAD = 1, CARRY_RIGHT_SHOULDER = 2, CARRY_LEFT_SHOULDER = 3;
 	public static final int FLIGHT_NONE = 0, FLIGHT_ELYTRA = 1, FLIGHT_CREATIVE = 2;
 
+	/** Seguir: empieza a caminar hacia su dueño a esta distancia y se detiene a la otra (trabajando, lo deja alejarse más). */
+	private static final float FOLLOW_START = 4.0F;
+	private static final float FOLLOW_START_WORKING = 10.0F;
+	private static final float FOLLOW_STOP = 2.2F;
+	/** Radio de paseo en Vagar (alrededor de donde se le dio la orden) y de patrulla en Guardia (alrededor de su puesto). */
+	private static final int WANDER_RADIUS = 16;
+	private static final int GUARD_RADIUS = 12;
+
 	private final SimpleContainer inventory = new SimpleContainer(11);
 	@Nullable
 	public BlockPos guardCenterPos = null;
+	/** Centro del paseo en modo Vagar. */
+	@Nullable
+	private BlockPos wanderCenterPos = null;
 	@Nullable
 	private BlockPos previousLightPos = null;
 	private int previousLightLevel = 0;
 	public int shieldDisabledTicks = 0;
 	private boolean ownerWasSneaking = false;
+	/** Ticks que lleva cargado sin encontrar a su dueño (por ejemplo, recién cargado el mundo). */
+	private int carrierMissingTicks = 0;
+	/** Al bajarse del jugador no recibe daño de la primera caída. */
+	private boolean landingSafely = false;
+	/** Lo marca BlockmateWorkGoal mientras trabaja: así Seguir le deja alejarse un poco más. */
+	private boolean working = false;
 
-	/** Eventos de entidad que el servidor envía para disparar reacciones animadas en el cliente. */
-	public static final byte EVENT_HAPPY = 60;
-	public static final byte EVENT_CELEBRATE = 61;
-	public static final byte EVENT_BLOCK = 62;
+	/**
+	 * Eventos de entidad que el servidor envía para disparar reacciones animadas en el cliente. Van por encima de
+	 * los de vanilla (que llegan hasta ~72) para no tapar ninguno, por ejemplo la nube de humo al morir.
+	 */
+	public static final byte EVENT_HAPPY = 100;
+	public static final byte EVENT_CELEBRATE = 101;
+	public static final byte EVENT_BLOCK = 102;
 	public int blockTicks = 0;
 	/** Horno del Blockmate de piedra. */
 	private final BlockmateFurnace furnace = new BlockmateFurnace(this);
 	/** Ticks restantes de la animación de alegría / celebración (solo se usan en el cliente). */
 	public int happyTicks = 0;
-	/** Muelles de la animación procedural (solo se actualizan en el cliente). */
-	public final ProceduralMotion motion = new ProceduralMotion();
 	public int celebrateTicks = 0;
 
 	public enum Mode {
@@ -152,6 +179,24 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	@Override
 	public boolean canAttack(LivingEntity target) {
 		return !this.isOwnedBy(target) && super.canAttack(target);
+	}
+
+	/**
+	 * Como el lobo: cuando su dueño pega a algo, lo ayuda, pero no se lanza contra creepers (explotarían encima de los
+	 * dos), ghasts, soportes de armadura, mascotas domesticadas ni jugadores que su dueño no puede herir.
+	 */
+	@Override
+	public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
+		if (target instanceof Creeper || target instanceof Ghast || target instanceof ArmorStand) {
+			return false;
+		}
+		if (target instanceof Player playerTarget && owner instanceof Player playerOwner && !playerOwner.canHarmPlayer(playerTarget)) {
+			return false;
+		}
+		if (target instanceof AbstractHorse horse && horse.isTamed()) {
+			return false;
+		}
+		return !(target instanceof TamableAnimal animal && animal.isTame());
 	}
 
 	/**
@@ -201,6 +246,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		builder.define(FLOWER_HEAD, "");
 		builder.define(CARRY_SLOT, CARRY_NONE);
 		builder.define(CARRY_FLIGHT, FLIGHT_NONE);
+		builder.define(INTERESTED, false);
 	}
 
 	@Override
@@ -208,17 +254,18 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		this.goalSelector.addGoal(1, new FloatGoal(this));
 		this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
 		this.goalSelector.addGoal(3, new BlockmateRangedAttackGoal(this, 1.0D, 20, 15.0F));
-		this.goalSelector.addGoal(4, new BlockmateMeleeAttackGoal(this, 1.0D, true));
-		// Igual que el lobo: empieza a seguir a 10 bloques, se detiene a 2 y se teletransporta al dueño si se aleja >12
-		this.goalSelector.addGoal(5, new BlockmateFollowOwnerGoal(this, 1.0D, 10.0F, 2.0F));
+		this.goalSelector.addGoal(4, new BlockmateMeleeAttackGoal(this, 1.1D, true));
+		// Seguir: va pegado a su dueño (empieza a 4 bloques y para a 2), corre si se queda atrás y se teletransporta a más de 12
+		this.goalSelector.addGoal(5, new BlockmateFollowOwnerGoal(this));
 		this.goalSelector.addGoal(6, new BlockmateGuardGoal(this, 1.0D));
 		// Trabajo según la herramienta equipada (pico, hacha, azada, pala); ver BlockmateWorkGoal
 		this.goalSelector.addGoal(6, new BlockmateWorkGoal(this));
-		WaterAvoidingRandomStrollGoal stroll = new WaterAvoidingRandomStrollGoal(this, 0.6D);
-		stroll.setInterval(300);
-		this.goalSelector.addGoal(8, stroll);
-		this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 8.0F));
-		this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
+		// Solo pasea en Vagar (y patrulla cerca de su puesto en Guardia): siguiéndote se queda contigo
+		this.goalSelector.addGoal(7, new BlockmateStrollGoal(this));
+		this.goalSelector.addGoal(8, new BlockmateBegGoal(this));
+		this.goalSelector.addGoal(9, new BlockmateLookAtOwnerGoal(this));
+		this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0F));
+		this.goalSelector.addGoal(11, new RandomLookAroundGoal(this));
 
 		this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
 		this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
@@ -238,14 +285,32 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		return this.getBlockmateType().isFood(stack);
 	}
 
-	/**
-	 * Un jugador no puede ser vehículo en vanilla (su tipo no es serializable), así que "subirse a la cabeza"
-	 * se implementa siguiendo la posición de la cabeza del dueño en lugar de usar startRiding.
-	 */
 	/** El diamante gasta la mitad de durabilidad en herramientas y escudo. */
 	public boolean sparesDurability() {
 		return getBlockmateType() == BlockmateType.DIAMOND && this.getRandom().nextBoolean();
 	}
+
+	public boolean isInterested() {
+		return this.entityData.get(INTERESTED);
+	}
+
+	public void setInterested(boolean interested) {
+		this.entityData.set(INTERESTED, interested);
+	}
+
+	public boolean isWorking() {
+		return this.working;
+	}
+
+	public void setWorking(boolean working) {
+		this.working = working;
+	}
+
+	/*
+	 * Cargado en la cabeza o en un hombro. Un jugador no puede ser vehículo en vanilla (su tipo no es serializable),
+	 * así que no se usa startRiding: el servidor lo coloca sobre su dueño en cada tick (sin gravedad, sin colisión,
+	 * sin empujar ni recibir daño) y lo dibuja la capa del jugador (BlockmateWornLayer).
+	 */
 
 	public boolean isMountedOnOwner() {
 		return getCarrySlot() != CARRY_NONE;
@@ -260,7 +325,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	}
 
 	private boolean isSlotTaken(Player owner, int slot) {
-		return !this.level().getEntitiesOfClass(BlockmateEntity.class, owner.getBoundingBox().inflate(2.0D),
+		return !this.level().getEntitiesOfClass(BlockmateEntity.class, owner.getBoundingBox().inflate(3.0D),
 				other -> other != this && other.getCarrySlot() == slot && other.isOwnedBy(owner)).isEmpty();
 	}
 
@@ -268,7 +333,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	 * Sube al Blockmate a la cabeza o a un hombro libre (primero el derecho). Devuelve false si no hay sitio.
 	 */
 	public boolean mountOnOwner(Player owner, boolean shoulder) {
-		if (!this.isOwnedBy(owner) || this.isFrozenStatue()) {
+		if (!this.isOwnedBy(owner) || this.isFrozenStatue() || this.isMountedOnOwner()) {
 			return false;
 		}
 		int slot;
@@ -284,49 +349,132 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		}
 		this.entityData.set(CARRY_SLOT, slot);
 		this.ownerWasSneaking = owner.isShiftKeyDown();
+		this.carrierMissingTicks = 0;
+		this.setTarget(null);
 		this.getNavigation().stop();
 		this.setNoGravity(true);
+		this.noPhysics = true;
+		snapToCarrier(owner);
 		return true;
 	}
 
+	/**
+	 * Se baja de su dueño y queda de pie a su lado (en el lado de su hombro, o detrás si iba en la cabeza), sin
+	 * hacerse daño por la caída. Si ahí no cabe, se queda donde está el jugador.
+	 */
 	public void dismountFromOwner() {
+		int slot = getCarrySlot();
 		this.entityData.set(CARRY_SLOT, CARRY_NONE);
 		this.entityData.set(CARRY_FLIGHT, FLIGHT_NONE);
 		this.setNoGravity(false);
 		this.noPhysics = false;
+		this.resetFallDistance();
+		this.landingSafely = true;
+		this.setDeltaMovement(Vec3.ZERO);
+		this.carrierMissingTicks = 0;
+
+		if (this.getOwner() instanceof Player player && player.level() == this.level()) {
+			float yaw = player.yBodyRot * Mth.DEG_TO_RAD;
+			// Derecha del jugador = (-cos, -sin); detrás = (sin, -cos)
+			double rightX = -Mth.cos(yaw), rightZ = -Mth.sin(yaw);
+			double backX = Mth.sin(yaw), backZ = -Mth.cos(yaw);
+			double side = slot == CARRY_RIGHT_SHOULDER ? 0.9D : (slot == CARRY_LEFT_SHOULDER ? -0.9D : 0.0D);
+			double back = slot == CARRY_HEAD ? 0.9D : 0.3D;
+			Vec3 spot = new Vec3(player.getX() + rightX * side + backX * back, player.getY(), player.getZ() + rightZ * side + backZ * back);
+			Vec3 target = this.level().noCollision(this, this.getDimensions(this.getPose()).makeBoundingBox(spot)) ? spot : player.position();
+			this.snapTo(target.x, target.y, target.z, player.getYRot(), 0.0F);
+		}
 	}
 
-	private void tickMountedOnOwner() {
+	/** Lo coloca sobre su dueño en este tick, mirando hacia donde mira él. */
+	private void snapToCarrier(Player player) {
+		int slot = getCarrySlot();
+		if (slot == CARRY_HEAD) {
+			this.setPos(player.getX(), player.getY() + player.getBbHeight(), player.getZ());
+		} else {
+			float yaw = player.yBodyRot * Mth.DEG_TO_RAD;
+			double side = slot == CARRY_RIGHT_SHOULDER ? 0.35D : -0.35D;
+			this.setPos(player.getX() - Mth.cos(yaw) * side, player.getY() + player.getBbHeight() - 0.4D, player.getZ() - Mth.sin(yaw) * side);
+		}
+		this.setYRot(player.getYRot());
+		this.yRotO = this.getYRot();
+		this.setYBodyRot(player.yBodyRot);
+		this.setYHeadRot(player.getYHeadRot());
+		this.setDeltaMovement(Vec3.ZERO);
+		this.resetFallDistance();
+		this.getNavigation().stop();
+	}
+
+	/** Cada tick del servidor mientras va cargado (después de moverse, para que acabe justo encima de su dueño). */
+	private void tickCarried() {
 		LivingEntity owner = this.getOwner();
-		if (!(owner instanceof Player player) || !owner.isAlive() || owner.level() != this.level()) {
+		if (!(owner instanceof Player player) || player.isRemoved()) {
+			// Recién cargado el mundo su dueño puede tardar en aparecer: lo espera 5 segundos antes de bajarse
+			if (++this.carrierMissingTicks > 100) {
+				dismountFromOwner();
+			}
+			return;
+		}
+		this.carrierMissingTicks = 0;
+		if (!player.isAlive() || player.isSpectator() || player.isSleeping()) {
 			dismountFromOwner();
 			return;
 		}
+		if (player.level() != this.level()) {
+			if (player.level() instanceof ServerLevel destination) {
+				followCarrierTo(player, destination);
+			}
+			return;
+		}
+
+		// Agacharse lo baja, pero solo con los pies en el suelo: en vuelo creativo agacharse es descender
 		boolean sneaking = player.isShiftKeyDown();
-		if (sneaking && !this.ownerWasSneaking) {
+		boolean grounded = player.onGround() && !player.getAbilities().flying && !player.isFallFlying();
+		if (sneaking && !this.ownerWasSneaking && grounded) {
 			dismountFromOwner();
-			this.snapTo(player.getX(), player.getY(), player.getZ(), this.getYRot(), this.getXRot());
 			return;
 		}
 		this.ownerWasSneaking = sneaking;
 
 		this.noPhysics = true;
-		this.getNavigation().stop();
-		this.fallDistance = 0.0D;
-		this.setDeltaMovement(Vec3.ZERO);
 		// El vuelo se calcula en el servidor porque el cliente no conoce el vuelo creativo de otros jugadores
 		this.entityData.set(CARRY_FLIGHT, player.isFallFlying() ? FLIGHT_ELYTRA : (player.getAbilities().flying ? FLIGHT_CREATIVE : FLIGHT_NONE));
+		snapToCarrier(player);
+	}
 
-		int slot = getCarrySlot();
-		if (slot == CARRY_HEAD) {
-			this.snapTo(player.getX(), player.getY() + player.getBbHeight() - 0.05D, player.getZ(), player.getYRot(), 0.0F);
-		} else {
-			float yaw = player.yBodyRot * ((float) Math.PI / 180.0F);
-			double side = slot == CARRY_RIGHT_SHOULDER ? 0.35D : -0.35D;
-			this.snapTo(player.getX() - Math.cos(yaw) * side, player.getY() + player.getBbHeight() - 0.45D,
-					player.getZ() - Math.sin(yaw) * side, player.getYRot(), 0.0F);
+	/** Su dueño cambió de dimensión con él encima: lo acompaña. */
+	public void followCarrierTo(Player player, ServerLevel destination) {
+		this.teleport(new TeleportTransition(destination, player.position(), Vec3.ZERO, player.getYRot(), 0.0F, TeleportTransition.DO_NOTHING));
+	}
+
+	/** Va cargado por este jugador (para seguirlo al cambiar de dimensión). */
+	public boolean isCarriedBy(Player player) {
+		return this.isMountedOnOwner() && this.isOwnedBy(player);
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (!this.level().isClientSide() && this.isMountedOnOwner()) {
+			tickCarried();
 		}
-		this.setYHeadRot(player.getYRot());
+	}
+
+	/** Cargado no empuja a nadie: así no mueve a su dueño (en el cliente la entidad va un poco atrasada). */
+	@Override
+	protected void pushEntities() {
+		if (!this.isMountedOnOwner()) {
+			super.pushEntities();
+		}
+	}
+
+	@Override
+	public boolean causeFallDamage(double fallDistance, float damageModifier, DamageSource damageSource) {
+		if (this.landingSafely) {
+			this.landingSafely = false;
+			return false;
+		}
+		return super.causeFallDamage(fallDistance, damageModifier, damageSource);
 	}
 
 	@Override
@@ -520,6 +668,32 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		this.setOrderedToSit(mode == Mode.SIT);
 		if (mode == Mode.GUARD) {
 			this.guardCenterPos = this.blockPosition();
+		} else if (mode == Mode.WANDER) {
+			this.wanderCenterPos = this.blockPosition();
+		}
+		if (mode != Mode.FOLLOW) {
+			this.getNavigation().stop();
+		}
+		refreshHome();
+	}
+
+	/**
+	 * Área en la que se mueve por su cuenta: en Vagar pasea alrededor de donde se le dio la orden y en Guardia no se
+	 * aleja de su puesto ni persigue más allá. Siguiéndote o sentado no tiene área (con correa la pone vanilla).
+	 */
+	private void refreshHome() {
+		if (this.isLeashed()) {
+			return;
+		}
+		Mode mode = getTaskMode();
+		BlockPos center = mode == Mode.WANDER ? this.wanderCenterPos : (mode == Mode.GUARD ? this.guardCenterPos : null);
+		int radius = mode == Mode.WANDER ? WANDER_RADIUS : GUARD_RADIUS;
+		if (center != null) {
+			if (!this.hasHome() || !this.getHomePosition().equals(center) || this.getHomeRadius() != radius) {
+				this.setHomeTo(center, radius);
+			}
+		} else if (this.hasHome()) {
+			this.clearHome();
 		}
 	}
 
@@ -634,6 +808,11 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
 		BlockmateType type = getBlockmateType();
 
+		// Cargado por su dueño va protegido (comparte su sitio: fuego, asfixia en un túnel, golpes que van al jugador)
+		if (this.isMountedOnOwner() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return false;
+		}
+
 		// Off-hand Shield Blocking
 		if (this.shieldDisabledTicks <= 0 && !this.getOffhandItem().isEmpty() && this.getOffhandItem().is(Items.SHIELD)) {
 			if (!source.is(DamageTypeTags.BYPASSES_SHIELD) && !source.is(DamageTypeTags.IS_EXPLOSION)) {
@@ -693,11 +872,6 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	public void aiStep() {
 		super.aiStep();
 
-		if (this.level().isClientSide()) {
-			this.motion.tick(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo,
-					this.yBodyRot, this.onGround() || this.isInWater() || this.isMountedOnOwner());
-		}
-
 		if (this.shieldDisabledTicks > 0) {
 			this.shieldDisabledTicks--;
 		}
@@ -712,8 +886,9 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		}
 
 		if (!this.level().isClientSide()) {
-			if (isMountedOnOwner()) {
-				tickMountedOnOwner();
+			// El área de paseo (Vagar) o de patrulla (Guardia) se pierde, por ejemplo, al quitarle la correa: se repone
+			if (this.tickCount % 20 == 0) {
+				refreshHome();
 			}
 			if (getBlockmateType() == BlockmateType.STONE && this.level() instanceof ServerLevel serverLevel) {
 				this.furnace.tick(serverLevel);
@@ -979,31 +1154,13 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 				return InteractionResult.SUCCESS;
 			}
 
-			// Equipamiento directo en combate (Armas en brazo derecho, Escudo en brazo izquierdo)
-			if (itemstack.is(Items.SHIELD)) {
-				if (!this.level().isClientSide()) {
-					ItemStack oldShield = this.getOffhandItem().copy();
-					this.setItemInHand(InteractionHand.OFF_HAND, itemstack.split(1));
-					if (!oldShield.isEmpty() && !player.getInventory().add(oldShield)) {
-						this.dropItem(oldShield);
-					}
-					syncEquipmentToInventory();
-					this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 1.0F, 1.0F);
-					player.sendOverlayMessage(Component.translatable("blockmates.msg.shield_equipped"));
-				}
-				return InteractionResult.SUCCESS;
-			}
-
+			// Armas, herramientas y escudos ya no se equipan con clic derecho: solo desde su inventario.
+			// Con uno en la mano se abre directamente el inventario para ponérselo.
 			if (BlockmateMenu.isEquipable(itemstack)) {
 				if (!this.level().isClientSide()) {
-					ItemStack oldWeapon = this.getMainHandItem().copy();
-					this.setItemInHand(InteractionHand.MAIN_HAND, itemstack.split(1));
-					if (!oldWeapon.isEmpty() && !player.getInventory().add(oldWeapon)) {
-						this.dropItem(oldWeapon);
-					}
 					syncEquipmentToInventory();
-					this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 1.0F, 1.0F);
-					player.sendOverlayMessage(Component.translatable("blockmates.msg.weapon_equipped"));
+					player.openMenu(this);
+					player.sendOverlayMessage(Component.translatable("blockmates.msg.equip_in_inventory"));
 				}
 				return InteractionResult.SUCCESS;
 			}
@@ -1127,7 +1284,8 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		return false;
 	}
 
-	private void openActionMenu(Player player) {
+	/** Lo abre el clic derecho con la mano vacía y la tecla del menú (también con el Blockmate cargado). */
+	public void openActionMenu(Player player) {
 		player.openMenu(new SimpleMenuProvider((syncId, inventory, user) -> new BlockmateActionMenu(syncId, menuData(), this), getDisplayName()));
 	}
 
@@ -1135,6 +1293,9 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	public AbstractContainerMenu createMenu(int syncId, Inventory playerInv, Player player) {
 		return new BlockmateMenu(syncId, playerInv, this.inventory, menuData(), this);
 	}
+
+	/** Cuántos datos en vivo envía a sus menús (nivel, XP, modo, vida, mochila, id de la entidad, dónde va cargado). */
+	public static final int MENU_DATA_COUNT = 10;
 
 	/** Datos en vivo: el menú los sincroniza con el cliente mientras está abierto. */
 	private ContainerData menuData() {
@@ -1151,6 +1312,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 					case 6 -> hasBackpack() ? 1 : 0;
 					case 7 -> getId() & 0xFFFF;
 					case 8 -> getId() >>> 16;
+					case 9 -> getCarrySlot();
 					default -> 0;
 				};
 			}
@@ -1161,7 +1323,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 
 			@Override
 			public int getCount() {
-				return 9;
+				return MENU_DATA_COUNT;
 			}
 		};
 	}
@@ -1335,6 +1497,10 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 			}
 		}
 		output.putString("FlowerHead", this.entityData.get(FLOWER_HEAD));
+		output.putInt("CarrySlot", this.getCarrySlot());
+		if (wanderCenterPos != null) {
+			output.putLong("WanderPos", wanderCenterPos.asLong());
+		}
 
 		if (guardCenterPos != null) {
 			output.putLong("GuardPos", guardCenterPos.asLong());
@@ -1375,6 +1541,21 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		});
 		this.entityData.set(FLOWER_HEAD, input.getStringOr("FlowerHead", ""));
 		input.getLong("GuardPos").ifPresent(posLong -> this.guardCenterPos = BlockPos.of(posLong));
+		input.getLong("WanderPos").ifPresent(posLong -> this.wanderCenterPos = BlockPos.of(posLong));
+		refreshHome();
+
+		// Guardado mientras iba cargado: vuelve a subirse cuando aparezca su dueño (o se baja a los 5 segundos)
+		Optional<Integer> carrySlot = input.getInt("CarrySlot");
+		int savedSlot = carrySlot.orElse(CARRY_NONE);
+		if (savedSlot >= CARRY_HEAD && savedSlot <= CARRY_LEFT_SHOULDER) {
+			this.entityData.set(CARRY_SLOT, savedSlot);
+			this.setNoGravity(true);
+			this.noPhysics = true;
+			this.carrierMissingTicks = 0;
+		} else if (carrySlot.isEmpty() && this.isNoGravity()) {
+			// Versiones anteriores no guardaban que iba cargado y lo dejaban flotando al recargar el mundo
+			this.setNoGravity(false);
+		}
 
 		input.childrenList("BlockmateInventory").ifPresent(invList -> {
 			for (ValueInput itemIn : invList) {
@@ -1561,25 +1742,82 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		}
 	}
 
-	static class BlockmateFollowOwnerGoal extends FollowOwnerGoal {
+	/**
+	 * Seguir a su dueño, como un lobo pero más pegado: empieza a caminar a 4 bloques (10 si está trabajando con su
+	 * herramienta) y se detiene a 2; si se queda atrás corre, y a más de 12 bloques se teletransporta a un sitio seguro
+	 * a su lado. No deja de intentarlo aunque el camino termine antes de llegar.
+	 */
+	static class BlockmateFollowOwnerGoal extends Goal {
 		private final BlockmateEntity blockmate;
+		@Nullable
+		private LivingEntity owner;
+		private int timeToRecalcPath;
 
-		public BlockmateFollowOwnerGoal(BlockmateEntity blockmate, double speed, float startDist, float stopDist) {
-			super(blockmate, speed, startDist, stopDist);
+		BlockmateFollowOwnerGoal(BlockmateEntity blockmate) {
 			this.blockmate = blockmate;
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+		}
+
+		private boolean following() {
+			return this.blockmate.isTame() && this.blockmate.getTaskMode() == Mode.FOLLOW && !this.blockmate.isFrozenStatue()
+					&& !this.blockmate.isMountedOnOwner() && !this.blockmate.unableToMoveToOwner();
 		}
 
 		@Override
 		public boolean canUse() {
-			return this.blockmate.getTaskMode() == Mode.FOLLOW && !this.blockmate.isFrozenStatue() && super.canUse();
+			LivingEntity owner = this.blockmate.getOwner();
+			if (owner == null || !following() || owner.level() != this.blockmate.level()) {
+				return false;
+			}
+			float start = this.blockmate.isWorking() ? FOLLOW_START_WORKING : FOLLOW_START;
+			if (this.blockmate.distanceToSqr(owner) < start * start) {
+				return false;
+			}
+			this.owner = owner;
+			return true;
 		}
 
 		@Override
 		public boolean canContinueToUse() {
-			return this.blockmate.getTaskMode() == Mode.FOLLOW && !this.blockmate.isFrozenStatue() && super.canContinueToUse();
+			return this.owner != null && this.owner.isAlive() && following() && this.owner.level() == this.blockmate.level()
+					&& this.blockmate.distanceToSqr(this.owner) > FOLLOW_STOP * FOLLOW_STOP;
+		}
+
+		@Override
+		public void start() {
+			this.timeToRecalcPath = 0;
+		}
+
+		@Override
+		public void stop() {
+			this.owner = null;
+			this.blockmate.getNavigation().stop();
+		}
+
+		@Override
+		public void tick() {
+			if (this.owner == null) {
+				return;
+			}
+			boolean farAway = this.blockmate.shouldTryTeleportToOwner();
+			if (!farAway) {
+				this.blockmate.getLookControl().setLookAt(this.owner, 10.0F, this.blockmate.getMaxHeadXRot());
+			}
+			if (--this.timeToRecalcPath <= 0) {
+				this.timeToRecalcPath = this.adjustedTickDelay(10);
+				if (farAway) {
+					this.blockmate.tryToTeleportToOwner();
+				} else {
+					// Corre para alcanzarte si se quedó atrás; cerca, camina a tu paso
+					double dist = this.blockmate.distanceTo(this.owner);
+					double speed = dist > 7.0D ? 1.35D : (dist > 4.5D ? 1.15D : 1.0D);
+					this.blockmate.getNavigation().moveTo(this.owner, speed);
+				}
+			}
 		}
 	}
 
+	/** En Guardia vuelve a su puesto si se aleja más de 6 bloques (por ejemplo, después de pelear). */
 	static class BlockmateGuardGoal extends Goal {
 		private final BlockmateEntity blockmate;
 		private final double speed;
@@ -1587,26 +1825,179 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		public BlockmateGuardGoal(BlockmateEntity blockmate, double speed) {
 			this.blockmate = blockmate;
 			this.speed = speed;
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+		}
+
+		private double distanceToPostSqr() {
+			return this.blockmate.guardCenterPos == null ? 0.0D : this.blockmate.distanceToSqr(Vec3.atBottomCenterOf(this.blockmate.guardCenterPos));
 		}
 
 		@Override
 		public boolean canUse() {
-			return this.blockmate.getTaskMode() == Mode.GUARD && !this.blockmate.isFrozenStatue() && this.blockmate.guardCenterPos != null;
+			return this.blockmate.getTaskMode() == Mode.GUARD && !this.blockmate.isFrozenStatue() && !this.blockmate.isMountedOnOwner()
+					&& this.blockmate.guardCenterPos != null && this.blockmate.getTarget() == null && distanceToPostSqr() > 36.0D;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return this.blockmate.getTaskMode() == Mode.GUARD && this.blockmate.guardCenterPos != null && this.blockmate.getTarget() == null
+					&& distanceToPostSqr() > 4.0D && !this.blockmate.getNavigation().isDone();
+		}
+
+		@Override
+		public void start() {
+			BlockPos post = this.blockmate.guardCenterPos;
+			if (post != null) {
+				this.blockmate.getNavigation().moveTo(post.getX() + 0.5D, post.getY(), post.getZ() + 0.5D, this.speed);
+			}
+		}
+
+		@Override
+		public void stop() {
+			this.blockmate.getNavigation().stop();
+		}
+	}
+
+	/**
+	 * Pasear por su cuenta: solo en Vagar (alrededor de donde se le dio la orden) y, más despacio y de vez en cuando,
+	 * en Guardia (patrulla cerca de su puesto). Siguiéndote o sentado nunca pasea.
+	 */
+	static class BlockmateStrollGoal extends WaterAvoidingRandomStrollGoal {
+		private final BlockmateEntity blockmate;
+
+		BlockmateStrollGoal(BlockmateEntity blockmate) {
+			super(blockmate, 0.75D);
+			this.blockmate = blockmate;
+		}
+
+		private boolean allowed() {
+			Mode mode = this.blockmate.getTaskMode();
+			return (mode == Mode.WANDER || mode == Mode.GUARD) && !this.blockmate.isFrozenStatue() && !this.blockmate.isMountedOnOwner()
+					&& !this.blockmate.isOrderedToSit();
+		}
+
+		@Override
+		public boolean canUse() {
+			if (!allowed()) {
+				return false;
+			}
+			// Vagar: un paseo cada ~6 s de media; Guardia: cada ~15 s
+			this.setInterval(this.blockmate.getTaskMode() == Mode.GUARD ? 300 : 120);
+			return super.canUse();
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return allowed() && super.canContinueToUse();
+		}
+	}
+
+	/**
+	 * Como el lobo que pide: si su dueño (a menos de 8 bloques) tiene en la mano su comida o el silbato, lo mira con
+	 * interés (el cliente lo anima ladeándose y dando saltitos).
+	 */
+	static class BlockmateBegGoal extends Goal {
+		private final BlockmateEntity blockmate;
+		@Nullable
+		private Player owner;
+		private int lookTime;
+
+		BlockmateBegGoal(BlockmateEntity blockmate) {
+			this.blockmate = blockmate;
+			this.setFlags(EnumSet.of(Goal.Flag.LOOK));
+		}
+
+		private boolean holdsSomethingInteresting(Player player) {
+			for (InteractionHand hand : InteractionHand.values()) {
+				ItemStack stack = player.getItemInHand(hand);
+				if (stack.is(Blockmates.BLOCKMATE_WHISTLE) || this.blockmate.isFood(stack)) {
+					return true;
+				}
+			}
+			return false;
+		}
+
+		@Override
+		public boolean canUse() {
+			if (!this.blockmate.isTame() || this.blockmate.isMountedOnOwner() || this.blockmate.isFrozenStatue()
+					|| !(this.blockmate.getOwner() instanceof Player player) || this.blockmate.distanceToSqr(player) > 64.0D) {
+				return false;
+			}
+			this.owner = player;
+			return holdsSomethingInteresting(player);
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return this.owner != null && this.owner.isAlive() && this.lookTime > 0 && !this.blockmate.isMountedOnOwner()
+					&& this.blockmate.distanceToSqr(this.owner) <= 64.0D && holdsSomethingInteresting(this.owner);
+		}
+
+		@Override
+		public void start() {
+			this.blockmate.setInterested(true);
+			this.lookTime = this.adjustedTickDelay(40 + this.blockmate.getRandom().nextInt(40));
+		}
+
+		@Override
+		public void stop() {
+			this.blockmate.setInterested(false);
+			this.owner = null;
 		}
 
 		@Override
 		public void tick() {
-			if (this.blockmate.guardCenterPos != null) {
-				double distSq = this.blockmate.distanceToSqr(Vec3.atCenterOf(this.blockmate.guardCenterPos));
-				if (distSq > 100.0D) {
-					this.blockmate.getNavigation().moveTo(
-							this.blockmate.guardCenterPos.getX() + 0.5D,
-							this.blockmate.guardCenterPos.getY(),
-							this.blockmate.guardCenterPos.getZ() + 0.5D,
-							this.speed
-					);
-				}
+			if (this.owner != null) {
+				this.blockmate.getLookControl().setLookAt(this.owner.getX(), this.owner.getEyeY(), this.owner.getZ(), 10.0F, this.blockmate.getMaxHeadXRot());
 			}
+			this.lookTime--;
+		}
+	}
+
+	/** Cerca de su dueño y sin nada que hacer, de vez en cuando se queda mirándolo un par de segundos. */
+	static class BlockmateLookAtOwnerGoal extends Goal {
+		private final BlockmateEntity blockmate;
+		@Nullable
+		private LivingEntity owner;
+		private int lookTime;
+
+		BlockmateLookAtOwnerGoal(BlockmateEntity blockmate) {
+			this.blockmate = blockmate;
+			this.setFlags(EnumSet.of(Goal.Flag.LOOK));
+		}
+
+		@Override
+		public boolean canUse() {
+			LivingEntity owner = this.blockmate.getOwner();
+			if (!this.blockmate.isTame() || owner == null || this.blockmate.isMountedOnOwner() || this.blockmate.getTarget() != null
+					|| this.blockmate.distanceToSqr(owner) > 100.0D || this.blockmate.getRandom().nextFloat() >= 0.03F) {
+				return false;
+			}
+			this.owner = owner;
+			return true;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return this.owner != null && this.owner.isAlive() && this.lookTime > 0 && this.blockmate.distanceToSqr(this.owner) <= 144.0D;
+		}
+
+		@Override
+		public void start() {
+			this.lookTime = this.adjustedTickDelay(40 + this.blockmate.getRandom().nextInt(60));
+		}
+
+		@Override
+		public void stop() {
+			this.owner = null;
+		}
+
+		@Override
+		public void tick() {
+			if (this.owner != null) {
+				this.blockmate.getLookControl().setLookAt(this.owner.getX(), this.owner.getEyeY(), this.owner.getZ());
+			}
+			this.lookTime--;
 		}
 	}
 
@@ -1637,7 +2028,8 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 			if (!guarding() || !super.canUse()) {
 				return false;
 			}
-			if (this.target == null || !insideGuardArea(this.target)) {
+			// Un creeper explotaría junto a su puesto: lo deja pasar
+			if (this.target == null || this.target instanceof Creeper || !insideGuardArea(this.target)) {
 				this.target = null;
 				return false;
 			}

@@ -22,14 +22,14 @@ public class BlockmateMenu extends AbstractContainerMenu {
 
 	// Client-side constructor
 	public BlockmateMenu(int syncId, Inventory playerInventory) {
-		this(syncId, playerInventory, new SimpleContainer(11), new SimpleContainerData(9), null);
+		this(syncId, playerInventory, new SimpleContainer(11), new SimpleContainerData(BlockmateEntity.MENU_DATA_COUNT), null);
 	}
 
 	// Server-side constructor
 	public BlockmateMenu(int syncId, Inventory playerInventory, Container container, ContainerData data, BlockmateEntity blockmate) {
 		super(Blockmates.BLOCKMATE_MENU, syncId);
 		checkContainerSize(container, 11);
-		checkContainerDataCount(data, 9);
+		checkContainerDataCount(data, BlockmateEntity.MENU_DATA_COUNT);
 		this.container = container;
 		this.data = data;
 		this.blockmate = blockmate;
