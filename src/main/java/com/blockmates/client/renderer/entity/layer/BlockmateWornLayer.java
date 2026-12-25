@@ -72,11 +72,12 @@ public class BlockmateWornLayer extends RenderLayer<AvatarRenderState, PlayerMod
 			// La coronilla está 8 px (0,5) por encima del pivote; los pies del Blockmate, a 1,5 de su origen
 			poseStack.translate(0.0F, -0.5F - 1.5F * scale + 0.02F, 0.0F);
 		} else {
-			// Más pequeño en el hombro para no tapar la cabeza; va con el torso, no con el brazo
+			// Más pequeño en el hombro para no tapar la cabeza; va con el torso, no con el brazo, y un poco hacia fuera
+			// para que la mano con la que se agarra quede apoyada en el lado de tu cabeza y no dentro de ella
 			scale *= 0.6F;
 			this.getParentModel().body.translateAndRotate(poseStack);
 			float side = slot == BlockmateEntity.CARRY_RIGHT_SHOULDER ? -1.0F : 1.0F;
-			poseStack.translate(side * 6.0F / 16.0F, -1.55F * scale, 0.0F);
+			poseStack.translate(side * 7.5F / 16.0F, -1.55F * scale, 0.0F);
 		}
 		poseStack.scale(scale, scale, scale);
 
@@ -84,7 +85,7 @@ public class BlockmateWornLayer extends RenderLayer<AvatarRenderState, PlayerMod
 		Identifier texture = blockmateState.type == BlockmateType.COPPER
 				? blockmateState.type.getTexture(blockmateState.oxidationLevel)
 				: blockmateState.type.getTexture();
-		renderColoredCutoutModel(this.model, texture, poseStack, collector, packedLight, blockmateState, -1, 1);
+		renderColoredCutoutModel(this.model, texture, poseStack, collector, packedLight, blockmateState, BlockmateRenderer.wetTint(blockmateState), 1);
 		BlockmateAccessoryLayer.submitAccessories(this.model, blockmateState, poseStack, collector, packedLight);
 		poseStack.popPose();
 	}

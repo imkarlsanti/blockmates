@@ -354,15 +354,22 @@ public class BlockmateModel extends EntityModel<BlockmateRenderState> implements
 			applyHeldItemPoses(state);
 		}
 		plantBody(pose.pivotDrop);
+		// Sentado, las piernas estiradas delante se aplanan un poco (como patitas apoyadas): así no le tapan la cara
+		float flat = 1.0F - 0.45F * pose.sitting;
+		this.rightLeg.zScale = flat;
+		this.leftLeg.zScale = flat;
 		if (!state.clinging) {
 			// De pie, ningún pie se mete en el suelo: ni al dar un paso, ni al ladearse, ni al agacharse
 			float stand = 1.0F - pose.sitting;
 			groundLeg(this.rightLeg, -1.5F, 3.5F, this.rightLegRestLow, stand);
 			groundLeg(this.leftLeg, -3.5F, 1.5F, this.leftLegRestLow, stand);
+			// Sentado, las piernas estiradas delante descansan en el suelo: ni se hunden ni flotan
+			sitLeg(this.rightLeg, -1.5F, 3.5F, pose.sitting);
+			sitLeg(this.leftLeg, -3.5F, 1.5F, pose.sitting);
 		}
-		// Siempre lo último: ninguna pose ni suma de animaciones puede despegar los brazos
-		anchorArm(this.rightArm, -1.0F);
-		anchorArm(this.leftArm, 1.0F);
+		// Siempre lo último: ninguna pose ni suma de animaciones puede despegar los brazos (salvo el que se agarra)
+		anchorArm(this.rightArm, -1.0F, pose.rightArmReach);
+		anchorArm(this.leftArm, 1.0F, pose.leftArmReach);
 	}
 
 	/** Suma la animación procedural (BlockmateAnimator) a la pose de reposo. */
@@ -445,11 +452,12 @@ public class BlockmateModel extends EntityModel<BlockmateRenderState> implements
 	 * (queda oculto dentro del cubo) y, si se levanta mucho, baja el hombro para que no flote por encima.
 	 *
 	 * @param outward -1 para el brazo derecho (lado -X), 1 para el izquierdo
+	 * @param reach   0 pegado al costado; 1 libre para abrirse y agarrarse de algo (gira sobre el hombro, sin pegarlo)
 	 */
-	private static void anchorArm(ModelPart arm, float outward) {
+	private static void anchorArm(ModelPart arm, float outward, float reach) {
 		arm.xRot = Mth.clamp(arm.xRot, -1.9F, 1.45F);
-		arm.yRot = softClamp(arm.yRot, 0.2F);
-		arm.zRot = softClamp(arm.zRot, 0.24F);
+		arm.yRot = softClamp(arm.yRot, Mth.lerp(reach, 0.2F, 0.7F));
+		arm.zRot = softClamp(arm.zRot, Mth.lerp(reach, 0.24F, 2.2F));
 		arm.z = Mth.clamp(arm.z, -2.5F, 2.5F);
 
 		float sinX = Mth.sin(arm.xRot), cosX = Mth.cos(arm.xRot);
@@ -464,7 +472,7 @@ public class BlockmateModel extends EntityModel<BlockmateRenderState> implements
 				gap = Math.max(gap, x * outward);
 			}
 		}
-		arm.x -= outward * gap;
+		arm.x -= outward * gap * (1.0F - reach);
 
 		float centerY = arm.y + 3.0F * cosX + 4.0F * sinX;
 		if (centerY < -1.0F) {
@@ -512,6 +520,18 @@ public class BlockmateModel extends EntityModel<BlockmateRenderState> implements
 		if (dip > 0.0F) {
 			leg.y -= dip * weight / Math.max(0.5F, this.body.yScale);
 		}
+	}
+
+	/**
+	 * Sentado, cada pierna baja o sube lo justo para que su punto más bajo toque el suelo: estiradas delante quedan
+	 * apoyadas, y si levanta un pie (pataleando) gira sobre el talón en vez de flotar.
+	 */
+	private void sitLeg(ModelPart leg, float x0, float x1, float weight) {
+		if (weight <= 0.0F) {
+			return;
+		}
+		float low = legLowest(leg, x0, x1);
+		leg.y += (24.0F - low) * weight / Math.max(0.5F, this.body.yScale);
 	}
 
 	/** Igual que clamp(v, -limit, limit) pero sin esquina: se acerca al tope poco a poco. */

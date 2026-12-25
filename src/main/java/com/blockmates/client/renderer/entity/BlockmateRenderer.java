@@ -16,6 +16,8 @@ import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -36,6 +38,17 @@ public class BlockmateRenderer extends MobRenderer<BlockmateEntity, BlockmateRen
 	@Override
 	public BlockmateRenderState createRenderState() {
 		return new BlockmateRenderState();
+	}
+
+	/** Mojado, más oscuro (como el lobo). */
+	@Override
+	protected int getModelTint(BlockmateRenderState state) {
+		return wetTint(state);
+	}
+
+	public static int wetTint(BlockmateRenderState state) {
+		float shade = state.wetShade;
+		return shade >= 1.0F ? -1 : ARGB.colorFromFloat(1.0F, shade, shade, shade);
 	}
 
 	@Override
@@ -66,6 +79,7 @@ public class BlockmateRenderer extends MobRenderer<BlockmateEntity, BlockmateRen
 		state.offKind = WeaponKind.of(entity.getOffhandItem());
 		state.aggressive = entity.isAggressive();
 		state.blockTicks = entity.blockTicks;
+		state.wetShade = entity.getWetShade(partialTicks);
 		resolver.updateForTopItem(state.flowerState, state.flowerHead, ItemDisplayContext.FIXED, entity.level(), entity, entity.getId());
 		resolver.updateForTopItem(state.chestState, entity.hasChest() ? new ItemStack(Items.CHEST) : ItemStack.EMPTY, ItemDisplayContext.FIXED, entity.level(), entity, entity.getId());
 
@@ -108,6 +122,10 @@ public class BlockmateRenderer extends MobRenderer<BlockmateEntity, BlockmateRen
 		in.walkSpeed = entity.walkAnimation.speed(partial);
 		in.onGround = entity.onGround();
 		in.inWater = entity.isInWater();
+		in.wet = entity.isWet();
+		in.shakeProgress = entity.isShaking() ? entity.getShakeProgress(partial) : -1.0F;
+		// Agua sobre sus pies en píxeles del modelo (el modelo mide 24 px de alto a escala 1)
+		in.waterDepth = in.inWater ? (float) entity.getFluidHeight(FluidTags.WATER) * 16.0F / Math.max(0.1F, entity.getScale()) : 0.0F;
 		in.sitting = entity.isInSittingPose();
 		in.sleepy = in.sitting && entity.level().isDarkOutside();
 		in.lowHealth = entity.getHealth() < entity.getMaxHealth() * 0.3F;

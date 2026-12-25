@@ -15,6 +15,8 @@ public class BlockmateRenderState extends ArmedEntityRenderState {
 	public boolean isSitting = false;
 	public int level = 1;
 	public int hp = 10;
+	/** Tono de la textura: 1 seco; más oscuro mojado (como el lobo). */
+	public float wetShade = 1.0F;
 	public int maxHp = 10;
 	public ItemStack flowerHead = ItemStack.EMPTY;
 	public final ItemStackRenderState flowerState = new ItemStackRenderState();

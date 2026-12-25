@@ -57,7 +57,7 @@ No extra mode needed. Give them a tool and they'll get busy when they're free an
 Everything they collect goes straight into their own **9-slot inventory**.
 
 ### 🌀 Procedural animation
-They move with springs and inertia instead of fixed poses: bouncy steps that keep their feet on the ground, leaning into starts, stops and turns, squashing on landing (jelly-like for slime), irregular blinking, fidgets that never repeat the same way, dozing off when ignored, and reactions to getting hit, eating and levelling up. Carried on your head or shoulder they rock with your steps, lag behind when you turn, throw their arms up when you sprint or fall and hug you tight on an elytra.
+They move with springs and inertia instead of fixed poses: bouncy steps that keep their feet on the ground, leaning into starts, stops and turns, squashing on landing (jelly-like for slime), irregular blinking, fidgets that never repeat the same way, dozing off when ignored, and reactions to getting hit, eating and levelling up. They sit with their legs stretched out in front, doggy-paddle with their heads above water, and come out of water or rain darker and dripping until they shake themselves dry like a dog. Carried, they really hold on: hands on the sides of your head and legs wrapped behind it, or one hand on your head when they ride your shoulder. They rock with your steps, lag behind when you turn, throw their arms up when you sprint or fall and hug you tight on an elytra.
 
 ### 🎒 One screen for everything
 Right-click with an empty hand or press **B**: their **hearts, level and XP** and what they're doing right now; their equipment, live 3D model and 9-slot inventory laid out like a horse's; your inventory below; and a column of icon buttons on the side for their **mode, block station, carrying and packing**. Add a **chest or barrel** to give them a visible backpack that picks up items around them.
@@ -142,7 +142,7 @@ Sin un modo extra: dales una herramienta y se ponen manos a la obra cuando está
 Todo lo que recogen va directo a su **inventario de 9 ranuras**.
 
 ### 🌀 Animación procedural
-Se mueven con resortes e inercia en vez de poses fijas: pasos con rebote sin hundir los pies, se inclinan al arrancar, frenar y girar, se aplastan al aterrizar (como gelatina el slime), parpadean a ritmo irregular, hacen gestos que no se repiten igual, se duermen si nadie les hace caso y reaccionan a los golpes, a la comida y a subir de nivel. Cargados en tu cabeza u hombro se mecen con tus pasos, se quedan atrás en las curvas, levantan los brazos al correr o caer y se abrazan a ti con elytras.
+Se mueven con resortes e inercia en vez de poses fijas: pasos con rebote sin hundir los pies, se inclinan al arrancar, frenar y girar, se aplastan al aterrizar (como gelatina el slime), parpadean a ritmo irregular, hacen gestos que no se repiten igual, se duermen si nadie les hace caso y reaccionan a los golpes, a la comida y a subir de nivel. Se sientan con las piernas estiradas delante, nadan a lo perrito con la cabeza fuera del agua y salen del agua o de la lluvia más oscuros y goteando hasta que se sacuden como un perro. Cargados se agarran de verdad: con las manos por los lados de tu cabeza y las piernas por detrás, o con una mano en tu cabeza cuando van en tu hombro. Se mecen con tus pasos, se quedan atrás en las curvas, levantan los brazos al correr o caer y se abrazan a ti con elytras.
 
 ### 🎒 Una sola pantalla para todo
 Clic derecho con la mano vacía o la tecla **B**: sus **corazones, nivel y XP** y lo que está haciendo; su equipo, su modelo 3D y su inventario de 9 ranuras como en el caballo; tu inventario abajo; y una columna de botones con icono al lado para su **modo, estación, cargarlo y empaquetarlo**. Con un **cofre o barril** les pones una mochila visible que recoge los objetos cercanos.
@@ -172,6 +172,12 @@ Minecraft **26.3**, Fabric Loader **0.20.1+**, **Fabric API** y Java **25**.
 **MIT — código abierto.** Cualquiera puede usarlo, modificarlo, redistribuirlo e incluirlo en modpacks conservando el aviso de copyright y la licencia. ¡Se aceptan contribuciones y forks!
 
 ---
+
+## Registro de cambios — 7.7.0
+- Sentado ya no le atraviesan los pies el cuerpo: se apoya en su base con las piernas estiradas delante, abiertas para no taparle la cara.
+- Nada a lo perrito: con la cabeza fuera del agua, rema con los brazos por delante, patalea detrás y salpica al avanzar.
+- Se moja con el agua y la lluvia: se ve más oscuro y gotea hasta que, ya quieto en tierra firme o encima de ti, se sacude el agua como un perro, con su sonido y sus gotas.
+- En tu cabeza se agarra con las manos por los lados y las piernas por detrás. En tu hombro va un poco más hacia fuera, con las piernas colgando por delante y la mano de dentro apoyada en tu cabeza (antes quedaba escondida dentro de ella).
 
 ## Registro de cambios — 7.6.0
 - Una sola pantalla: el menú y el inventario se juntaron. Arriba, su vida, nivel, XP y lo que hace; en medio, su equipo, su modelo y su inventario; abajo, el tuyo; a la izquierda, botones con icono para sus modos y acciones. Sin botón de cerrar (Esc, E o B).

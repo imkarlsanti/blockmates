@@ -57,6 +57,8 @@ public final class BlockmateAnimator {
 	private static final float TAU = (float) (Math.PI * 2.0D);
 	/** Unidades de walkAnimation por zancada completa (dos pasos): pasos cortos y rápidos de criatura pequeña. */
 	private static final float STRIDE = 7.5F;
+	/** Inclinación del cuerpo sentado (casi derecho: anula casi toda la de reposo). */
+	private static final float SIT_PITCH = -3.0F;
 	/** Media zancada de la animación de caminar del jugador (pi / 0.6662): un paso de quien lo lleva. */
 	private static final float CARRY_STEP = 4.7157F;
 
@@ -79,6 +81,12 @@ public final class BlockmateAnimator {
 		public double carrierX, carrierY, carrierZ;
 		public float carrierYaw, carrierWalkPos, carrierWalkSpeed;
 		public boolean carrierOnGround, carrierCrouching;
+		/** Mojado (salió del agua o le llueve) y todavía no se ha sacudido. */
+		public boolean wet;
+		/** Sacudida como un perro: de 0 a 2 mientras dura (la manda el servidor); negativa si no se sacude. */
+		public float shakeProgress = -1.0F;
+		/** Agua sobre sus pies, en píxeles del modelo (0 fuera del agua): nada con la cabeza fuera. */
+		public float waterDepth;
 	}
 
 	/** Cómo se mueve cada material. */
@@ -185,8 +193,11 @@ public final class BlockmateAnimator {
 
 	// ---- Reacciones ----
 	private int lastHurtTime, lastHappy, lastCelebrate;
-	private float hurtStart = -10.0F, happyStart = -10.0F, celebrateStart = -10.0F, shakeStart = -10.0F;
-	private boolean wasSwimming;
+	private float hurtStart = -10.0F, happyStart = -10.0F, celebrateStart = -10.0F;
+	/** Mojado (0 seco, 1 empapado) y cuánto cierra los ojos al sacudirse en este cuadro. */
+	private float wetW, shakeSquint;
+	/** Altura del cuerpo en el agua (sigue la línea del agua con suavidad). */
+	private final Spring floatY = new Spring();
 
 	// ---- Gestos ----
 	private Fidget fidget;
@@ -343,11 +354,7 @@ public final class BlockmateAnimator {
 		this.lastHurtTime = in.hurtTime;
 		this.lastHappy = in.happyTicks;
 		this.lastCelebrate = in.celebrateTicks;
-		// Al salir del agua se sacude como un perrito
-		if (this.wasSwimming && !swimming && in.onGround) {
-			this.shakeStart = t;
-		}
-		this.wasSwimming = swimming;
+		this.wetW = approach(this.wetW, in.wet && !swimming ? 1.0F : 0.0F, dt, in.wet ? 0.4F : 0.9F);
 
 		// ---- Brincos, escalones y caídas ----
 		if (!teleported && dt > 0.0F) {
@@ -469,15 +476,22 @@ public final class BlockmateAnimator {
 		p.leftArmRoll -= spread * (0.4F + 0.6F * leftFree);
 		p.bodyPitch += this.flinch.value;
 
-		// ---- Sentado ----
+		// ---- Sentado: sobre su base, casi derecho, con las piernas estiradas delante (abiertas en V, sin taparle la
+		// cara) y las manos apoyadas a los lados. El modelo deja las piernas justo en el suelo ----
 		p.bodyY += 2.0F * this.sitW;
-		p.bodyPitch += 3.0F * this.sitW;
-		p.rightLegPitch += -80.0F * this.sitW;
-		p.leftLegPitch += -80.0F * this.sitW;
-		p.rightLegRoll += 4.0F * this.sitW;
-		p.leftLegRoll -= 4.0F * this.sitW;
-		p.rightArmPitch += 14.0F * this.sitW;
-		p.leftArmPitch += 14.0F * this.sitW;
+		p.bodyPitch += SIT_PITCH * this.sitW;
+		p.rightLegPitch += -95.0F * this.sitW;
+		p.leftLegPitch += -95.0F * this.sitW;
+		p.rightLegYaw += 18.0F * this.sitW;
+		p.leftLegYaw -= 18.0F * this.sitW;
+		p.rightLegZ += -4.5F * this.sitW;
+		p.leftLegZ += -4.5F * this.sitW;
+		p.rightLegY += 2.0F * this.sitW;
+		p.leftLegY += 2.0F * this.sitW;
+		p.rightArmPitch += -14.0F * this.sitW;
+		p.leftArmPitch += -14.0F * this.sitW;
+		p.rightArmY += 1.5F * this.sitW;
+		p.leftArmY += 1.5F * this.sitW;
 
 		// ---- Dormido: se le cae el cuerpo (que es su cabeza) hacia delante y de lado ----
 		float sleepSide = (this.seed & 1) == 0 ? 1.0F : -1.0F;
@@ -520,27 +534,48 @@ public final class BlockmateAnimator {
 		p.rightLegRoll += 12.0F * this.fallW;
 		p.leftLegRoll -= 12.0F * this.fallW;
 
-		// ---- Nadando: flota botando, rema con los brazos y patalea ----
+		// ---- Nadando a lo perrito: la cabeza fuera del agua, rema por delante en círculos alternando los brazos y
+		// patalea detrás; quieto, se mantiene a flote con brazadas lentas ----
+		// La línea del agua queda justo bajo los ojos (a 6,5 px del pivote del cuerpo), aunque el cuerpo se hunda o
+		// bote al flotar: el resorte la sigue con suavidad
+		this.floatY.update(swimming ? Mth.clamp(4.5F - in.waterDepth, -8.0F, 5.0F) : 0.0F, 6.0F, 0.9F, dt);
 		if (this.swimW > 0.001F) {
 			float effort = Mth.clamp(speed / 2.0F, 0.0F, 1.0F);
-			this.swimPhase = wrap(this.swimPhase + dt * (1.2F + 1.3F * effort) * TAU);
+			this.swimPhase = wrap(this.swimPhase + dt * (0.9F + 1.5F * effort) * TAU);
 			float sw = this.swimW;
-			float st = Mth.sin(this.swimPhase);
-			p.bodyY += (0.8F + 0.5F * st) * sw;
-			p.bodyPitch += 10.0F * effort * sw;
-			p.rightArmPitch += (-20.0F + 38.0F * st) * sw;
-			p.leftArmPitch += (-20.0F - 38.0F * st) * sw;
-			p.rightArmRoll += 12.0F * sw;
-			p.leftArmRoll -= 12.0F * sw;
-			float kick = Mth.sin(this.swimPhase + 1.0F);
-			p.rightLegPitch += 24.0F * kick * sw;
-			p.leftLegPitch -= 24.0F * kick * sw;
+			float st = Mth.sin(this.swimPhase), ct = Mth.cos(this.swimPhase);
+			// Cada brazada lo sube un poco
+			p.bodyY += (this.floatY.value + 0.45F * Mth.sin(this.swimPhase * 2.0F)) * sw;
+			// Nadando, la cabeza en alto; se mece de lado con cada brazada
+			p.bodyPitch += (-7.0F * effort + 2.0F * Mth.sin(this.swimPhase * 2.0F) * effort) * sw;
+			p.bodyRoll += (1.5F + 1.5F * effort) * st * sw;
+			p.bodyYaw += 3.0F * ct * effort * sw;
+			// Brazos: por delante, bajan tirando del agua y suben en círculo para la siguiente brazada
+			float reach = 18.0F + 12.0F * effort;
+			p.rightArmPitch += (-46.0F + reach * st) * sw;
+			p.leftArmPitch += (-46.0F - reach * st) * sw;
+			p.rightArmY += 1.3F * ct * sw;
+			p.leftArmY -= 1.3F * ct * sw;
+			p.rightArmRoll += 8.0F * sw;
+			p.leftArmRoll -= 8.0F * sw;
+			// Piernas: patalean detrás, a contratiempo de los brazos
+			float kick = Mth.sin(this.swimPhase + 1.3F);
+			float kickA = 12.0F + 16.0F * effort;
+			p.rightLegPitch += (18.0F * effort + kickA * kick) * sw;
+			p.leftLegPitch += (18.0F * effort - kickA * kick) * sw;
+			p.rightLegRoll += 5.0F * sw;
+			p.leftLegRoll -= 5.0F * sw;
 		}
+
+		// ---- Mojado: un poco alicaído, con los brazos pegados y los ojos entrecerrados ----
+		p.rightArmRoll -= 4.0F * this.wetW * (1.0F - this.swimW);
+		p.leftArmRoll += 4.0F * this.wetW * (1.0F - this.swimW);
+		p.scaleY *= 1.0F - 0.025F * this.wetW;
 
 		// ---- Reacciones ----
 		applyHurt(t);
 		applyHappy(t, m, rightFree, leftFree);
-		applyShake(t);
+		applyShake(in.shakeProgress, 1.0F, m);
 
 		// ---- Gestos de aburrimiento ----
 		updateFidget(quiet && this.sleepW < 0.2F, sitting, rightFree > 0.5F && leftFree > 0.5F, dt);
@@ -581,7 +616,7 @@ public final class BlockmateAnimator {
 
 		// Las piernas compensan casi toda la inclinación y el giro del cuerpo: los pies siguen en el suelo. Sentado
 		// descansan en el suelo, así que compensan toda la inclinación que pase de la de sentado
-		float pitchFix = p.bodyPitch * 0.75F * stand + (p.bodyPitch - 3.0F) * this.sitW;
+		float pitchFix = p.bodyPitch * 0.75F * stand + (p.bodyPitch - SIT_PITCH) * this.sitW;
 		p.rightLegPitch -= pitchFix;
 		p.leftLegPitch -= pitchFix;
 		p.rightLegRoll -= p.bodyRoll * 0.85F;
@@ -626,17 +661,40 @@ public final class BlockmateAnimator {
 		p.leftLegPitch -= 18.0F * hop;
 	}
 
-	private void applyShake(float t) {
-		float age = t - this.shakeStart;
-		if (age < 0.0F || age >= 1.1F) {
+	/**
+	 * Se sacude el agua como un perro (la misma curva que el lobo): once sacudidas dentro de una envolvente, el cuerpo
+	 * primero y los brazos y piernas con retraso, con los ojos apretados y las piernas abiertas para no caerse.
+	 *
+	 * @param progress de 0 a 2 mientras dura; negativo si no se sacude
+	 * @param weight   1 en el suelo; menos cargado (encima de ti se sacude con cuidado)
+	 */
+	private void applyShake(float progress, float weight, Material m) {
+		if (progress < 0.0F) {
 			return;
 		}
-		float e = envelope(age / 1.1F);
-		float wave = Mth.sin(age * TAU * 6.5F);
-		this.pose.bodyYaw += wave * 15.0F * e;
-		this.pose.bodyRoll += Mth.sin(age * TAU * 6.5F + 1.0F) * 5.0F * e;
-		this.pose.rightArmRoll += 25.0F * e;
-		this.pose.leftArmRoll -= 25.0F * e;
+		BlockmatePose p = this.pose;
+		float env = Mth.sin(Mth.clamp(progress / 1.8F, 0.0F, 1.0F) * (float) Math.PI) * weight;
+		float body = wolfShake(progress, 0.0F) * weight;
+		float lag = wolfShake(progress, -0.1F) * weight;
+		float tail = wolfShake(progress, -0.2F) * weight;
+		p.bodyRoll += 24.0F * body;
+		p.bodyYaw += 12.0F * lag;
+		p.bodyY -= 0.4F * env;
+		p.scaleY *= 1.0F - 0.05F * env * m.squash;
+		p.scaleX *= 1.0F + 0.03F * env * m.squash;
+		p.rightArmRoll += 20.0F * env + 26.0F * tail;
+		p.leftArmRoll -= 20.0F * env - 26.0F * tail;
+		p.rightArmPitch += -18.0F * env;
+		p.leftArmPitch += -18.0F * env;
+		p.rightLegRoll += 8.0F * env;
+		p.leftLegRoll -= 8.0F * env;
+		this.shakeSquint = Math.max(this.shakeSquint, env);
+	}
+
+	/** La onda de la sacudida del lobo (Wolf.getBodyRollAngle) sin su amplitud: de -1 a 1. */
+	private static float wolfShake(float progress, float offset) {
+		float f = Mth.clamp((progress + offset) / 1.8F, 0.0F, 1.0F);
+		return Mth.sin(f * (float) Math.PI) * Mth.sin(f * (float) Math.PI * 11.0F);
 	}
 
 	private void updateFidget(boolean quiet, boolean sitting, boolean handsFree, float dt) {
@@ -854,34 +912,57 @@ public final class BlockmateAnimator {
 		// Sentado de verdad: la base del cuerpo apoyada en tu cabeza o en tu hombro (no sobre las piernas)
 		p.bodyY += 2.0F;
 		float hold = 1.0F - flying;
+		// Se agarra más fuerte cuanto más movimiento hay (corriendo, saltando o cayendo)
+		float clutch = Mth.clamp(this.grip.value, 0.0F, 1.0F);
 		if (head) {
-			// Sentado en tu cabeza con las piernas estiradas hacia delante y los brazos agarrados a los lados
-			p.rightLegPitch += -80.0F;
-			p.leftLegPitch += -80.0F;
-			p.rightLegRoll += 6.0F;
-			p.leftLegRoll -= 6.0F;
-			p.rightArmPitch += -38.0F * hold;
-			p.leftArmPitch += -38.0F * hold;
-			p.rightArmRoll += 9.0F * hold;
-			p.leftArmRoll -= 9.0F * hold;
-			p.bodyPitch += 2.0F;
+			// Agarrado a tu cabeza: en la coronilla, asomado hacia delante, con las manos bajando por los lados de tu
+			// cabeza (sujetándola por las sienes) y las piernas abrazándola por detrás
+			p.bodyPitch += 5.0F + 3.0F * clutch;
+			p.rightArmPitch += (-10.0F - 6.0F * clutch) * hold;
+			p.leftArmPitch += (-10.0F - 6.0F * clutch) * hold;
+			p.rightArmY += 5.5F * hold;
+			p.leftArmY += 5.5F * hold;
+			p.rightArmRoll += (-7.0F - 4.0F * clutch) * hold;
+			p.leftArmRoll -= (-7.0F - 4.0F * clutch) * hold;
+			p.rightLegPitch += 38.0F;
+			p.leftLegPitch += 38.0F;
+			p.rightLegZ += 3.0F;
+			p.leftLegZ += 3.0F;
+			p.rightLegY += 2.5F;
+			p.leftLegY += 2.5F;
+			p.rightLegRoll += -5.0F;
+			p.leftLegRoll -= -5.0F;
 		} else {
-			// Sentado en tu hombro con las piernas hacia delante, por fuera; con el brazo de dentro se agarra de tu cuello
-			p.rightLegPitch += -55.0F;
-			p.leftLegPitch += -55.0F;
+			// En el borde de tu hombro con las piernas colgando por delante; con el brazo de dentro te abraza la cabeza
+			// (la mano en tu sien) y con el de fuera se sujeta del hombro
+			p.rightLegPitch += -28.0F;
+			p.leftLegPitch += -28.0F;
+			p.rightLegZ += -4.5F;
+			p.leftLegZ += -4.5F;
+			p.rightLegY += 3.0F;
+			p.leftLegY += 3.0F;
 			p.rightLegRoll += 3.0F;
 			p.leftLegRoll -= 3.0F;
+			// El brazo de dentro, alzado y con la palma apoyada en el lado de tu cabeza (recto, pegado a ella; aprieta un
+			// poco más cuando se agarra fuerte)
+			float hug = (0.5F + 3.0F * clutch) * hold;
 			if (innerIsLeft) {
-				p.leftArmPitch += -50.0F * hold;
-				p.leftArmRoll -= 62.0F * hold;
-				p.rightArmPitch += 4.0F;
+				p.leftArmPitch += -150.0F * hold;
+				p.leftArmRoll += hug;
+				p.leftArmReach = hold;
+				p.rightArmPitch += 8.0F;
+				p.rightArmY += 3.0F;
+				p.rightArmRoll -= 4.0F;
 			} else {
-				p.rightArmPitch += -50.0F * hold;
-				p.rightArmRoll += 62.0F * hold;
-				p.leftArmPitch += 4.0F;
+				p.rightArmPitch += -150.0F * hold;
+				p.rightArmRoll -= hug;
+				p.rightArmReach = hold;
+				p.leftArmPitch += 8.0F;
+				p.leftArmY += 3.0F;
+				p.leftArmRoll += 4.0F;
 			}
-			// Se inclina un poco hacia tu cabeza, como apoyándose
-			p.bodyRoll += (innerIsLeft ? 4.0F : -4.0F) * hold;
+			// Se apoya en tu cabeza
+			p.bodyRoll += (innerIsLeft ? 7.0F : -7.0F) * hold;
 		}
 
 		// ---- Asiento con física ----
@@ -980,6 +1061,9 @@ public final class BlockmateAnimator {
 					calmW * awake, head, innerIsLeft);
 		}
 		applyHappy(t, m, onShoulder && innerIsLeft ? 0.0F : 1.0F, onShoulder && !innerIsLeft ? 0.0F : 1.0F);
+		// Mojado encima de ti también se sacude (con más cuidado, para no caerse)
+		this.wetW = approach(this.wetW, in.wet ? 1.0F : 0.0F, dt, in.wet ? 0.4F : 0.9F);
+		applyShake(in.shakeProgress, 0.65F, m);
 
 		// Mira hacia donde miras (lo que tú miras lo pone el modelo); dormido, nada
 		p.lookWeight = awake;
@@ -1107,6 +1191,9 @@ public final class BlockmateAnimator {
 		}
 		open = Mth.lerp(this.yawnClose, open, 0.15F);
 		this.yawnClose = 0.0F;
+		open = Mth.lerp(this.wetW * 0.5F, open, 0.7F);
+		open = Mth.lerp(Mth.clamp(this.shakeSquint * 1.6F, 0.0F, 1.0F), open, 0.12F);
+		this.shakeSquint = 0.0F;
 		open = Mth.lerp(this.sleepW, open, 0.1F);
 
 		// Parpadeo irregular, a veces doble
@@ -1295,7 +1382,8 @@ public final class BlockmateAnimator {
 		this.lastHurtTime = in.hurtTime;
 		this.lastHappy = in.happyTicks;
 		this.lastCelebrate = in.celebrateTicks;
-		this.wasSwimming = this.swimW > 0.5F;
+		this.wetW = in.wet ? 1.0F : 0.0F;
+		this.floatY.reset(0.0F);
 		this.fidget = null;
 		this.carryFidget = null;
 		for (Spring spring : new Spring[] {this.lean, this.bank, this.squash, this.tuck, this.armLag, this.flap, this.flinch,
@@ -1312,7 +1400,9 @@ public final class BlockmateAnimator {
 		BlockmatePose p = this.pose;
 		float[] all = {p.bodyX, p.bodyY, p.bodyZ, p.bodyPitch, p.bodyYaw, p.bodyRoll, p.scaleX, p.scaleY, p.scaleZ,
 				p.rightLegPitch, p.leftLegPitch, p.rightLegRoll, p.leftLegRoll, p.rightLegYaw, p.leftLegYaw, p.rightLegY, p.leftLegY,
-				p.rightArmPitch, p.leftArmPitch, p.rightArmRoll, p.leftArmRoll, p.rightArmYaw, p.leftArmYaw, p.eyeScale, p.eyeX, p.eyeY, p.spin};
+				p.rightArmPitch, p.leftArmPitch, p.rightArmRoll, p.leftArmRoll, p.rightArmYaw, p.leftArmYaw, p.eyeScale, p.eyeX, p.eyeY, p.spin,
+				p.rightLegZ, p.leftLegZ, p.rightArmY, p.leftArmY, p.rightArmZ, p.leftArmZ, p.rightArmReach, p.leftArmReach,
+				p.sitting, p.pivotDrop, p.lookWeight};
 		for (float v : all) {
 			if (!Float.isFinite(v)) {
 				this.pose.reset();

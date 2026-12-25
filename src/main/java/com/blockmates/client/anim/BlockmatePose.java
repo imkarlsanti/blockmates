@@ -35,6 +35,12 @@ public final class BlockmatePose {
 	/** Cuánto sigue con el cuerpo y los ojos hacia donde mira (0 dormido, 1 despierto). */
 	public float lookWeight = 1.0F;
 
+	/**
+	 * Cuánto puede separar cada brazo del cuerpo para agarrarse de algo (0 pegado al costado, 1 libre): cargado, el
+	 * brazo con el que se sujeta de tu cabeza se abre hacia ella sin que el modelo lo vuelva a pegar al cuerpo.
+	 */
+	public float rightArmReach, leftArmReach;
+
 	public void reset() {
 		bodyX = bodyY = bodyZ = 0.0F;
 		bodyPitch = bodyYaw = bodyRoll = 0.0F;
@@ -49,6 +55,7 @@ public final class BlockmatePose {
 		pivotDrop = 11.0F;
 		spin = 0.0F;
 		lookWeight = 1.0F;
+		rightArmReach = leftArmReach = 0.0F;
 	}
 
 	public void copyFrom(BlockmatePose o) {
@@ -88,5 +95,7 @@ public final class BlockmatePose {
 		pivotDrop = o.pivotDrop;
 		spin = o.spin;
 		lookWeight = o.lookWeight;
+		rightArmReach = o.rightArmReach;
+		leftArmReach = o.leftArmReach;
 	}
 }

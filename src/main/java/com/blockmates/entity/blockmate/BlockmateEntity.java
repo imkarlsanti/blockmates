@@ -24,6 +24,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
@@ -70,6 +71,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -93,6 +95,8 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	private static final EntityDataAccessor<Integer> CARRY_FLIGHT = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.INT);
 	/** Mira con interés lo que su dueño tiene en la mano (su comida o el silbato), como el lobo que pide. */
 	private static final EntityDataAccessor<Boolean> INTERESTED = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.BOOLEAN);
+	/** Mojado: lo decide el servidor y lo ven igual todos los jugadores (también los que llegan después). */
+	private static final EntityDataAccessor<Boolean> WET = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.BOOLEAN);
 
 	/** Dónde va cargado (getCarrySlot) y cómo está volando quien lo carga (getCarryFlight). */
 	public static final int CARRY_NONE = 0, CARRY_HEAD = 1, CARRY_RIGHT_SHOULDER = 2, CARRY_LEFT_SHOULDER = 3;
@@ -131,11 +135,20 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	public static final byte EVENT_HAPPY = 100;
 	public static final byte EVENT_CELEBRATE = 101;
 	public static final byte EVENT_BLOCK = 102;
+	/** Empieza a sacudirse el agua (como el lobo) y deja de hacerlo porque se volvió a mojar. */
+	public static final byte EVENT_SHAKE = 103;
+	public static final byte EVENT_SHAKE_STOP = 104;
 	public int blockTicks = 0;
 	/** Horno del Blockmate de piedra. */
 	private final BlockmateFurnace furnace = new BlockmateFurnace(this);
 	/** Ticks restantes de la animación de alegría / celebración (solo se usan en el cliente). */
 	public int happyTicks = 0;
+	/** Se sacude el agua como un perro, igual que el lobo (el servidor avisa al empezar y al cortarse). */
+	private boolean shaking;
+	/** En el cliente: ya terminó de sacudirse y espera a que el servidor diga que está seco (no se ve mojado un instante). */
+	private boolean shookOff;
+	private float shakeAnim;
+	private float shakeAnimO;
 	public int celebrateTicks = 0;
 
 	public enum Mode {
@@ -245,6 +258,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		builder.define(CARRY_SLOT, CARRY_NONE);
 		builder.define(CARRY_FLIGHT, FLIGHT_NONE);
 		builder.define(INTERESTED, false);
+		builder.define(WET, false);
 	}
 
 	@Override
@@ -456,6 +470,118 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		if (!this.level().isClientSide() && this.isMountedOnOwner()) {
 			tickCarried();
 		}
+		tickWetness();
+		if (this.level().isClientSide()) {
+			tickSwimSplashes();
+		}
+	}
+
+	/** Mojado y todavía sin sacudirse (lo usa la animación y el tono más oscuro de la textura). */
+	public boolean isWet() {
+		return this.entityData.get(WET) && !this.shookOff;
+	}
+
+	private void setWet(boolean wet) {
+		if (this.entityData.get(WET) != wet) {
+			this.entityData.set(WET, wet);
+		}
+	}
+
+	public boolean isShaking() {
+		return this.shaking;
+	}
+
+	/** Cuánto lleva de la sacudida: de 0 a 2 (dura dos segundos). */
+	public float getShakeProgress(float partialTicks) {
+		return Mth.lerp(partialTicks, this.shakeAnimO, this.shakeAnim);
+	}
+
+	/** Mojado se ve más oscuro, y se va aclarando mientras se sacude (como el lobo). */
+	public float getWetShade(float partialTicks) {
+		return isWet() ? Math.min(0.75F + getShakeProgress(partialTicks) / 2.0F * 0.25F, 1.0F) : 1.0F;
+	}
+
+	private void cancelShake() {
+		this.shaking = false;
+		this.shakeAnim = 0.0F;
+		this.shakeAnimO = 0.0F;
+	}
+
+	/**
+	 * Como el lobo: se moja en el agua o con la lluvia y, ya fuera y quieto (o encima de su dueño), se sacude. Solo el
+	 * servidor decide si está mojado y si la sacudida empieza o se corta (lo avisa a los clientes); los dos lados la
+	 * cuentan igual, y el cliente no la corta por su cuenta aunque crea estar en el agua. Mojado, gotea.
+	 */
+	private void tickWetness() {
+		boolean server = !this.level().isClientSide();
+		if (!this.isAlive() || this.isFrozenStatue()) {
+			if (server) {
+				setWet(false);
+			}
+			cancelShake();
+			return;
+		}
+		if (server && this.isInWaterOrRain()) {
+			setWet(true);
+			if (this.shaking) {
+				this.level().broadcastEntityEvent(this, EVENT_SHAKE_STOP);
+				cancelShake();
+			}
+			return;
+		}
+		if (!this.shaking) {
+			if (!server && isWet() && !this.isInWaterOrRain() && this.random.nextInt(5) == 0) {
+				this.level().addParticle(ParticleTypes.FALLING_WATER, this.getRandomX(0.45D),
+						this.getY() + this.getBbHeight() * (0.15D + this.random.nextDouble() * 0.6D), this.getRandomZ(0.45D), 0.0D, 0.0D, 0.0D);
+			}
+			return;
+		}
+		if (this.shakeAnim == 0.0F) {
+			// Lo oye todo el mundo desde el servidor (en el cliente, playSound no suena dos veces)
+			this.playSound(SoundEvents.WOLF_SHAKE, 0.6F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.45F);
+			if (server) {
+				this.gameEvent(GameEvent.ENTITY_ACTION);
+			}
+		}
+		this.shakeAnimO = this.shakeAnim;
+		this.shakeAnim += 0.05F;
+		if (this.shakeAnimO >= 2.0F) {
+			if (server) {
+				setWet(false);
+			} else {
+				this.shookOff = true;
+			}
+			cancelShake();
+			return;
+		}
+		if (this.shakeAnim > 0.4F && !server) {
+			// Las gotas salen disparadas mientras se sacude (más a mitad de la sacudida)
+			int count = (int) (Mth.sin((this.shakeAnim - 0.4F) * (float) Math.PI) * 5.0F);
+			double y = this.getY() + this.getBbHeight() * 0.7D;
+			for (int i = 0; i < count; i++) {
+				double ox = (this.random.nextFloat() * 2.0F - 1.0F) * this.getBbWidth() * 0.6D;
+				double oz = (this.random.nextFloat() * 2.0F - 1.0F) * this.getBbWidth() * 0.6D;
+				this.level().addParticle(ParticleTypes.SPLASH, this.getX() + ox, y, this.getZ() + oz, ox * 0.4D, 0.08D, oz * 0.4D);
+			}
+		}
+	}
+
+	/** Nadando, salpica por delante con cada brazada. */
+	private void tickSwimSplashes() {
+		if (!this.isInWater() || this.onGround() || this.isMountedOnOwner() || this.tickCount % 3 != 0) {
+			return;
+		}
+		double dx = this.getX() - this.xo;
+		double dz = this.getZ() - this.zo;
+		if (dx * dx + dz * dz < 0.0009D) {
+			return;
+		}
+		double surface = this.getY() + this.getFluidHeight(FluidTags.WATER);
+		float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
+		double reach = this.getBbWidth() * 0.55D;
+		double x = this.getX() - Mth.sin(yaw) * reach + (this.random.nextDouble() - 0.5D) * 0.25D;
+		double z = this.getZ() + Mth.cos(yaw) * reach + (this.random.nextDouble() - 0.5D) * 0.25D;
+		this.level().addParticle(ParticleTypes.SPLASH, x, surface, z, 0.0D, 0.04D, 0.0D);
 	}
 
 	/** Cargado no empuja a nadie: así no mueve a su dueño (en el cliente la entidad va un poco atrasada). */
@@ -484,6 +610,13 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		} else if (id == EVENT_CELEBRATE) {
 			this.celebrateTicks = 36;
 			this.happyTicks = 40;
+		} else if (id == EVENT_SHAKE) {
+			this.shookOff = false;
+			this.shaking = true;
+			this.shakeAnim = 0.0F;
+			this.shakeAnimO = 0.0F;
+		} else if (id == EVENT_SHAKE_STOP) {
+			cancelShake();
 		} else {
 			super.handleEntityEvent(id);
 		}
@@ -783,6 +916,10 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		if (LEVEL.equals(key)) {
 			this.refreshDimensions();
 		}
+		if (WET.equals(key)) {
+			// El servidor dijo algo nuevo (se mojó otra vez o ya está seco): manda él
+			this.shookOff = false;
+		}
 	}
 
 	/**
@@ -888,6 +1025,14 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		}
 
 		if (!this.level().isClientSide()) {
+			// Mojado, ya fuera del agua y quieto (o encima de su dueño): se sacude, como el lobo
+			if (this.isAlive() && isWet() && !this.shaking && !this.isFrozenStatue() && !this.isInWaterOrRain() && !this.isPathFinding()
+					&& (this.onGround() || this.isMountedOnOwner())) {
+				this.shaking = true;
+				this.shakeAnim = 0.0F;
+				this.shakeAnimO = 0.0F;
+				this.level().broadcastEntityEvent(this, EVENT_SHAKE);
+			}
 			// El área de paseo (Vagar) o de patrulla (Guardia) se pierde, por ejemplo, al quitarle la correa: se repone
 			if (this.tickCount % 20 == 0) {
 				refreshHome();

@@ -24,7 +24,10 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
   * Se estiran al saltar, se aplastan al aterrizar (el slime como gelatina, los de piedra o metal casi nada) y manotean al caer.
   * Parpadean a ritmo irregular, miran a su alrededor, hacen gestos sin repetirse (estirarse, saludar, dar saltitos, golpear el suelo con el pie, bostezar) y se duermen si nadie les hace caso.
   * Reaccionan: se encogen al recibir un golpe, saltan de alegría al comer y celebran con un giro al subir de nivel.
-  * Cargados en tu cabeza u hombro se mecen con tus pasos, se quedan atrás al arrancar y en las curvas, levantan los brazos al correr o caer, se pegan a ti con elytras y abren los brazos en vuelo creativo.
+  * Sentados, se apoyan en su base con las piernas estiradas delante y las manos a los lados.
+  * Nadan a lo perrito: con la cabeza fuera del agua, reman con los brazos por delante, patalean detrás y salpican al avanzar.
+  * Mojados (por el agua o la lluvia) se ven más oscuros y gotean; en cuanto se quedan quietos en tierra firme, o encima de ti, se sacuden el agua como un perro, con su sonido y sus gotas.
+  * Cargados se agarran de verdad: en tu cabeza, con las manos por los lados y las piernas por detrás; en tu hombro, con la mano de dentro apoyada en tu cabeza y las piernas colgando por delante. Se mecen con tus pasos, se quedan atrás al arrancar y en las curvas, levantan los brazos al correr o caer, se pegan a ti con elytras y abren los brazos en vuelo creativo.
 * 🌸 **Adornos Florales en la Cabeza (Blockmate de Césped / Tierra):**
   * Dale cualquier flor vainilla con clic derecho y la portará sobre su cabeza como un adorno 3D.
   * ¿Quieres quitársela o cambiarla? Hazle `Shift + Clic derecho` con unas tijeras o con la mano vacía.
