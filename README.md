@@ -9,7 +9,7 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
 ## 🌟 Novedades Destacadas
 
 * ⚔️ **Jugabilidad y Combate como un Jugador:**
-  * **Armas en la mano principal:** Equipa espadas, hachas de combate, picos, tridentes, arcos o ballestas en su brazo derecho. Si tiene un arma a distancia, disparará flechas con precisión.
+  * **Armas en la mano principal:** Ponle espadas, hachas de combate, picos, tridentes, arcos o ballestas en su inventario (la primera ranura). Si tiene un arma a distancia, disparará flechas con precisión.
   * **Uso de Escudos en la mano secundaria:** Puede bloquear activamente ataques frontales y absorber daño a expensas de la durabilidad del escudo. ¡Cuidado! Si un mob lo ataca con un hacha, deshabilitará su guardia por 5 segundos con el sonido auténtico de ruptura de escudo.
 * ⛏️ **Trabajo según la Herramienta (sin modo propio):**
   * Lo que lleva en la mano principal decide qué hace cuando está libre (sin pelear, no sentado, y cerca de ti en modo Seguir o de su puesto en modo Guardia):
@@ -19,6 +19,12 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
     * **Pala:** cava arena, grava y arcilla.
   * Camina hasta el bloque, tarda según la dureza y la herramienta, gasta durabilidad, gana XP y guarda los objetos en su inventario (lo que no cabe cae al suelo).
 * 🎭 **Animaciones por Arma:** cada espada, hacha, pico, pala, azada, mazo, lanza, tridente, arco, ballesta y escudo tiene su propio golpe o postura; las armas pesadas son más lentas.
+* 🌀 **Animación Procedural:** se mueven con resortes e inercia, no con poses fijas:
+  * Al caminar dan pasos con rebote sin hundir los pies en el suelo; se inclinan al arrancar y al frenar, y hacia dentro en las curvas.
+  * Se estiran al saltar, se aplastan al aterrizar (el slime como gelatina, los de piedra o metal casi nada) y manotean al caer.
+  * Parpadean a ritmo irregular, miran a su alrededor, hacen gestos sin repetirse (estirarse, saludar, dar saltitos, golpear el suelo con el pie, bostezar) y se duermen si nadie les hace caso.
+  * Reaccionan: se encogen al recibir un golpe, saltan de alegría al comer y celebran con un giro al subir de nivel.
+  * Cargados en tu cabeza u hombro se mecen con tus pasos, se quedan atrás al arrancar y en las curvas, levantan los brazos al correr o caer, se pegan a ti con elytras y abren los brazos en vuelo creativo.
 * 🌸 **Adornos Florales en la Cabeza (Blockmate de Césped / Tierra):**
   * Dale cualquier flor vainilla con clic derecho y la portará sobre su cabeza como un adorno 3D.
   * ¿Quieres quitársela o cambiarla? Hazle `Shift + Clic derecho` con unas tijeras o con la mano vacía.
@@ -35,7 +41,7 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
   * Su GUI es como la del caballo: dos ranuras a la izquierda (un arma, herramienta o escudo cada una), su modelo en el centro con su nivel, vida y XP, y a la derecha su inventario de 9 ranuras, siempre disponible.
   * Hazle clic derecho con un cofre o barril para ponerle una mochila visible en la espalda: con ella recoge automáticamente los objetos que caen cerca.
 * 🧗 **Transporte en el Hombro / Cabeza & Vuelo con Elytras:**
-  * Súbelo a tu cabeza cuando sea pequeño (Nivel ≤ 4) para cruzar ríos o explorar cuevas: va agarrado a ti como un accesorio y se ve en tu inventario. Agáchate para bajarlo.
+  * Súbelo a tu cabeza o a un hombro cuando sea pequeño (Nivel ≤ 4) para cruzar ríos o explorar cuevas: va agarrado a ti como un accesorio, no te empuja y se ve en tu inventario aunque corras, saltes o vueles. Agáchate o usa «Bájate» en su menú para bajarlo.
   * ¡Si planeas con tus **Elytras**, tu Blockmate adoptará una pose aerodinámica contra el viento!
 * 📦 **Empaquetado Portátil ("Pocket Blockmate"):**
   * Guárdalo como un cubo en tu inventario con el Silbato, con todos sus datos NBT, nivel y botín protegidos, ideal para cruzar portales del Nether o viajar distancias kilométricas.
@@ -103,11 +109,12 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
 |---|---|
 | **Domesticar** | Clic derecho con el alimento o material respectivo. |
 | **Modo Guardia** | Ataca a los monstruos que se acerquen a su puesto (radio de 12 bloques). En los demás modos solo defiende a su dueño o responde a quien lo ataca. |
-| **Menú del Blockmate** | Clic derecho con la mano vacía: estación, inventario, subirlo a la cabeza u hombro, modo (*Sentar, Seguir, Guardia, Vagar*) y empaquetar. |
+| **Menú del Blockmate** | Clic derecho con la mano vacía, o la tecla `B` (el que miras o el más cercano; se cambia en Controles). Muestra su modelo, vida, nivel, XP, qué está haciendo y qué lleva en las manos; desde ahí eliges modo (*Sentar, Seguir, Guardia, Vagar*), su estación, su inventario, subirlo a la cabeza u hombro, bajarlo y empaquetarlo. |
+| **Modo Seguir** | Te sigue de cerca sin ponerse a pasear: arranca cuando te alejas unos 4 bloques, se para a 2 y se teletransporta a tu lado si quedas a más de 12. |
 | **Abrir GUI / Inventario** | `Shift + Clic Derecho` sobre el Blockmate domesticado. |
 | **Adornar con Flor** | Clic derecho con una flor (Blockmate de Césped). |
 | **Retirar Flor** | `Shift + Clic Derecho` con tijeras o mano vacía. |
-| **Equipar Armas / Escudos** | Clic derecho con el arma/herramienta/escudo, o colócalos en sus dos ranuras de la GUI. |
+| **Equipar Armas / Escudos** | Solo desde su inventario: colócalos en sus dos ranuras de la izquierda. Hacerle clic derecho con un arma abre su inventario. |
 | **Equipar Mochila** | Clic derecho con un Cofre o Barril (mochila visible que recoge objetos cercanos). |
 | **Encender Fuego (Nether)** | Clic derecho con Mechero o Carga Ígnea. |
 | **Raspar Óxido / Cera** | Clic derecho con cualquier Hacha. |

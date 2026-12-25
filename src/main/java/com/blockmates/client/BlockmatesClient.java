@@ -31,6 +31,11 @@ import net.minecraft.resources.Identifier;
 public class BlockmatesClient implements ClientModInitializer {
 	private static KeyMapping menuKey;
 
+	/** La tecla del menú del Blockmate (B por defecto); null hasta que se registra. */
+	public static KeyMapping menuKey() {
+		return menuKey;
+	}
+
 	private static void openMenu(Minecraft client) {
 		if (client.player == null || client.level == null || client.gui.screen() != null
 				|| !ClientPlayNetworking.canSend(OpenBlockmateMenuPayload.TYPE)) {

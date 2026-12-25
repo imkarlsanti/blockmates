@@ -1295,7 +1295,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	}
 
 	/** Cuántos datos en vivo envía a sus menús (nivel, XP, modo, vida, mochila, id de la entidad, dónde va cargado). */
-	public static final int MENU_DATA_COUNT = 10;
+	public static final int MENU_DATA_COUNT = 11;
 
 	/** Datos en vivo: el menú los sincroniza con el cliente mientras está abierto. */
 	private ContainerData menuData() {
@@ -1313,6 +1313,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 					case 7 -> getId() & 0xFFFF;
 					case 8 -> getId() >>> 16;
 					case 9 -> getCarrySlot();
+					case 10 -> isWorking() ? 1 : 0;
 					default -> 0;
 				};
 			}

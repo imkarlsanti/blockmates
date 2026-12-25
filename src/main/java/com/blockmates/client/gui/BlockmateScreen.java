@@ -44,6 +44,8 @@ public class BlockmateScreen extends AbstractContainerScreen<BlockmateMenu> {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		// Oscurece el mundo detrás, como las pantallas de contenedor del juego
+		super.extractBackground(graphics, mouseX, mouseY, partialTick);
 		int left = this.leftPos;
 		int top = this.topPos;
 

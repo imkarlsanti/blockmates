@@ -39,6 +39,19 @@ public class BlockmateActionMenu extends AbstractContainerMenu {
 		return this.data.get(0);
 	}
 
+	public int getXp() {
+		return this.data.get(1);
+	}
+
+	public int getXpToNext() {
+		return this.data.get(2);
+	}
+
+	/** Si está minando, talando, cosechando o cavando ahora mismo. */
+	public boolean isWorking() {
+		return this.data.get(10) != 0;
+	}
+
 	public int getModeId() {
 		return this.data.get(3);
 	}

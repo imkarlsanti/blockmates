@@ -38,12 +38,12 @@
 
 ### 🤝 Companions that behave like pets
 - **Tame** them with their favourite material and they follow you like a wolf: same speed, they keep up with you and **teleport to you** if you get too far.
-- **Four modes**: Sit, Follow, Guard and Wander. Right-click with an empty hand to switch (or use the whistle to change all of them at once).
+- **Four modes**: Sit, Follow, Guard and Wander, picked from its menu (right-click with an empty hand, or press **B**). In Follow mode it stays close without wandering off.
 - **Guard mode** protects a post: it only attacks monsters that come near it. In every other mode a Blockmate just defends you or fights back.
 - **Level up** by fighting and eating: they grow bigger and stronger, with a little celebration spin every time.
 
 ### ⚔️ Fight like a player
-- Equip **swords, axes, pickaxes, shovels, hoes, maces, spears, tridents, bows, crossbows and shields**.
+- Give them **swords, axes, pickaxes, shovels, hoes, maces, spears, tridents, bows, crossbows and shields** from their inventory.
 - Every weapon has **its own animation**: sword slashes, overhead axe chops, a heavy mace smash, spear thrusts, bow drawing, shield blocking with a push… heavier weapons swing slower.
 - Ranged weapons shoot arrows; shields block frontal attacks (and an axe will disable them!).
 
@@ -55,6 +55,12 @@ No extra mode needed. Give them a tool and they'll get busy when they're free an
 - **Shovel** → digs sand, gravel and clay
 
 Everything they collect goes straight into their own **9-slot inventory**.
+
+### 🌀 Procedural animation
+They move with springs and inertia instead of fixed poses: bouncy steps that keep their feet on the ground, leaning into starts, stops and turns, squashing on landing (jelly-like for slime), irregular blinking, fidgets that never repeat the same way, dozing off when ignored, and reactions to getting hit, eating and levelling up. Carried on your head or shoulder they rock with your steps, lag behind when you turn, throw their arms up when you sprint or fall and hug you tight on an elytra.
+
+### 📋 A real companion menu
+Right-click with an empty hand or press **B**: their live 3D model, hearts, level and XP, what they're doing right now and what they're holding, with buttons for their mode, their block station, their inventory, carrying them and packing them up.
 
 ### 🎒 A proper inventory
 A horse-style GUI: two slots for a weapon/tool/shield, their live model with **level, health and XP**, and their inventory. Add a **chest or barrel** to give them a visible backpack that picks up items around them.
@@ -120,12 +126,12 @@ Los **Blockmates** son pequeñas criaturas leales hechas con los bloques de tu m
 
 ### 🤝 Compañeros que se comportan como mascotas
 - **Domestícalos** con su material favorito y te siguen como un lobo: misma velocidad y **se teletransportan a ti** si te alejas demasiado.
-- **Cuatro modos**: Sentado, Seguir, Guardia y Vagar. Se eligen en su menú (clic derecho con la mano vacía), o usa el silbato para cambiar a todos a la vez.
+- **Cuatro modos**: Sentado, Seguir, Guardia y Vagar. Se eligen en su menú (clic derecho con la mano vacía o la tecla **B**). En modo Seguir se queda cerca de ti sin ponerse a pasear.
 - El **modo Guardia** protege un puesto: solo ataca a los monstruos que se acercan. En los demás modos un Blockmate solo te defiende o responde a quien lo ataca.
 - **Suben de nivel** peleando y comiendo: crecen y se hacen más fuertes, con un giro de celebración cada vez.
 
 ### ⚔️ Pelean como un jugador
-- Equípales **espadas, hachas, picos, palas, azadas, mazos, lanzas, tridentes, arcos, ballestas y escudos**.
+- Dales **espadas, hachas, picos, palas, azadas, mazos, lanzas, tridentes, arcos, ballestas y escudos** desde su inventario.
 - Cada arma tiene **su propia animación**: tajos de espada, hachazos desde arriba, el golpe pesado del mazo, estocadas de lanza, arco tensado, escudo que bloquea con un empujón… las armas pesadas son más lentas.
 - Las armas a distancia disparan flechas; los escudos bloquean ataques frontales (¡y un hacha los desactiva!).
 
@@ -137,6 +143,12 @@ Sin un modo extra: dales una herramienta y se ponen manos a la obra cuando está
 - **Pala** → cava arena, grava y arcilla
 
 Todo lo que recogen va directo a su **inventario de 9 ranuras**.
+
+### 🌀 Animación procedural
+Se mueven con resortes e inercia en vez de poses fijas: pasos con rebote sin hundir los pies, se inclinan al arrancar, frenar y girar, se aplastan al aterrizar (como gelatina el slime), parpadean a ritmo irregular, hacen gestos que no se repiten igual, se duermen si nadie les hace caso y reaccionan a los golpes, a la comida y a subir de nivel. Cargados en tu cabeza u hombro se mecen con tus pasos, se quedan atrás en las curvas, levantan los brazos al correr o caer y se abrazan a ti con elytras.
+
+### 📋 Un menú de compañero de verdad
+Clic derecho con la mano vacía o la tecla **B**: su modelo 3D, corazones, nivel y XP, qué está haciendo y qué lleva en las manos, con botones para su modo, su estación, su inventario, cargarlo y empaquetarlo.
 
 ### 🎒 Un inventario como debe ser
 GUI estilo caballo: dos ranuras para arma/herramienta/escudo, su modelo en vivo con **nivel, vida y XP**, y su inventario. Con un **cofre o barril** les pones una mochila visible que recoge los objetos cercanos.
@@ -167,13 +179,20 @@ Minecraft **26.3**, Fabric Loader **0.20.1+**, **Fabric API** y Java **25**.
 
 ---
 
-## Registro de cambios — 7.3.0
-- Funciones de bloque: maderas = mesa de crafteo, hierro = yunque, obsidiana = cofre de Ender, netherite = herrería, diamante = cortapiedras, piedra = horno automático.
-- Pasivas nuevas: Resistencia (piedra), Fuerza (hierro), empujón (obsidiana) y menos desgaste (diamante).
+## Registro de cambios — 7.5.0
+- Menú nuevo: ficha con su modelo 3D, corazones, nivel y XP, qué está haciendo y qué lleva en las manos; modos y acciones con icono; botón «Bájate» cuando lo llevas. Se abre también con la tecla B.
+- Animación procedural nueva para todo: pasos que no hunden los pies, inercia, gestos, reacciones, sueño y poses propias al llevarlo en la cabeza o en el hombro (caminando, corriendo, saltando, con elytras y en vuelo creativo).
+- Cargado en el hombro ya no empuja a tu personaje ni desaparece al correr, saltar o volar.
+- En modo Seguir ya no se pone a pasear mientras esperas.
+- Las armas, herramientas y escudos solo se equipan desde su inventario.
 
 ## Registro de cambios — 7.4.0
 - Menú del Blockmate con botones al hacer clic derecho con la mano vacía.
 - El Blockmate de piedra tiene un horno de verdad, con su pantalla.
+
+## Registro de cambios — 7.3.0
+- Funciones de bloque: maderas = mesa de crafteo, hierro = yunque, obsidiana = cofre de Ender, netherite = herrería, diamante = cortapiedras, piedra = horno automático.
+- Pasivas nuevas: Resistencia (piedra), Fuerza (hierro), empujón (obsidiana) y menos desgaste (diamante).
 
 ## Registro de cambios — 7.2.0
 - Se puede cargar en los hombros (silbato en la mano secundaria), además de en la cabeza.
