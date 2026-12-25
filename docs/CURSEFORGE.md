@@ -59,11 +59,8 @@ Everything they collect goes straight into their own **9-slot inventory**.
 ### 🌀 Procedural animation
 They move with springs and inertia instead of fixed poses: bouncy steps that keep their feet on the ground, leaning into starts, stops and turns, squashing on landing (jelly-like for slime), irregular blinking, fidgets that never repeat the same way, dozing off when ignored, and reactions to getting hit, eating and levelling up. Carried on your head or shoulder they rock with your steps, lag behind when you turn, throw their arms up when you sprint or fall and hug you tight on an elytra.
 
-### 📋 A real companion menu
-Right-click with an empty hand or press **B**: their live 3D model, hearts, level and XP, what they're doing right now and what they're holding, with buttons for their mode, their block station, their inventory, carrying them and packing them up.
-
-### 🎒 A proper inventory
-A horse-style GUI: two slots for a weapon/tool/shield, their live model with **level, health and XP**, and their inventory. Add a **chest or barrel** to give them a visible backpack that picks up items around them.
+### 🎒 One screen for everything
+Right-click with an empty hand or press **B**: their **hearts, level and XP** and what they're doing right now; their equipment, live 3D model and 9-slot inventory laid out like a horse's; your inventory below; and a column of icon buttons on the side for their **mode, block station, carrying and packing**. Add a **chest or barrel** to give them a visible backpack that picks up items around them.
 
 ### 🧗 Wear them on your head
 Pick them up with the **whistle** to carry them on your head (levels 1–4). They cling to you, show up on your player in the inventory screen, and strike an aerodynamic pose when you glide with an elytra. Or **pack** them into an item with all their data and take them anywhere.
@@ -147,11 +144,8 @@ Todo lo que recogen va directo a su **inventario de 9 ranuras**.
 ### 🌀 Animación procedural
 Se mueven con resortes e inercia en vez de poses fijas: pasos con rebote sin hundir los pies, se inclinan al arrancar, frenar y girar, se aplastan al aterrizar (como gelatina el slime), parpadean a ritmo irregular, hacen gestos que no se repiten igual, se duermen si nadie les hace caso y reaccionan a los golpes, a la comida y a subir de nivel. Cargados en tu cabeza u hombro se mecen con tus pasos, se quedan atrás en las curvas, levantan los brazos al correr o caer y se abrazan a ti con elytras.
 
-### 📋 Un menú de compañero de verdad
-Clic derecho con la mano vacía o la tecla **B**: su modelo 3D, corazones, nivel y XP, qué está haciendo y qué lleva en las manos, con botones para su modo, su estación, su inventario, cargarlo y empaquetarlo.
-
-### 🎒 Un inventario como debe ser
-GUI estilo caballo: dos ranuras para arma/herramienta/escudo, su modelo en vivo con **nivel, vida y XP**, y su inventario. Con un **cofre o barril** les pones una mochila visible que recoge los objetos cercanos.
+### 🎒 Una sola pantalla para todo
+Clic derecho con la mano vacía o la tecla **B**: sus **corazones, nivel y XP** y lo que está haciendo; su equipo, su modelo 3D y su inventario de 9 ranuras como en el caballo; tu inventario abajo; y una columna de botones con icono al lado para su **modo, estación, cargarlo y empaquetarlo**. Con un **cofre o barril** les pones una mochila visible que recoge los objetos cercanos.
 
 ### 🧗 Póntelos en la cabeza
 Recógelos con el **silbato** para llevarlos en la cabeza (niveles 1–4). Van agarrados a ti, aparecen en tu personaje en el inventario y adoptan una pose aerodinámica al planear con elytras. O **empaquétalos** en un ítem con todos sus datos y llévatelos a cualquier parte.
@@ -178,6 +172,16 @@ Minecraft **26.3**, Fabric Loader **0.20.1+**, **Fabric API** y Java **25**.
 **MIT — código abierto.** Cualquiera puede usarlo, modificarlo, redistribuirlo e incluirlo en modpacks conservando el aviso de copyright y la licencia. ¡Se aceptan contribuciones y forks!
 
 ---
+
+## Registro de cambios — 7.6.0
+- Una sola pantalla: el menú y el inventario se juntaron. Arriba, su vida, nivel, XP y lo que hace; en medio, su equipo, su modelo y su inventario; abajo, el tuyo; a la izquierda, botones con icono para sus modos y acciones. Sin botón de cerrar (Esc, E o B).
+- Las ranuras de equipo vacías muestran las siluetas de espada y escudo del juego.
+- La pantalla se cierra si te alejas más de 8 bloques o cambias de dimensión.
+- Lo que pones o quitas de sus manos se aplica al momento: morir o guardar el mundo con la pantalla abierta ya no duplica ni borra su arma, y su desgaste se ve en vivo.
+- `Shift + clic` en un escudo lo pone en su mano secundaria, donde bloquea; un arma o herramienta va a la principal.
+- Los botones de cabeza y hombro se apagan, y dicen por qué, si es demasiado grande o es una estatua de cobre. Cambiarlo de la cabeza al hombro sin sitio libre ya no lo deja en el suelo.
+- Soltar el clic fuera de la ventana después de pulsar un botón ya no tira el objeto que llevas en el cursor.
+- Corazones exactos con más de 20 de vida, y la vida y el nivel ya no se pisan.
 
 ## Registro de cambios — 7.5.0
 - Menú nuevo: ficha con su modelo 3D, corazones, nivel y XP, qué está haciendo y qué lleva en las manos; modos y acciones con icono; botón «Bájate» cuando lo llevas. Se abre también con la tecla B.

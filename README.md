@@ -37,11 +37,12 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
     * **Carmesí:** Esporas carmesí brillantes del Nether (`CRIMSON_SPORE`).
     * **Distorsionado:** Esporas turquesa del Nether (`WARPED_SPORE`).
     * **Roble, Roble Oscuro y Abeto:** Follaje forestal (`PALE_OAK_LEAVES`).
-* 🎒 **Inventario Propio y Mochila (Cofre o Barril):**
-  * Su GUI es como la del caballo: dos ranuras a la izquierda (un arma, herramienta o escudo cada una), su modelo en el centro con su nivel, vida y XP, y a la derecha su inventario de 9 ranuras, siempre disponible.
+* 🎒 **Una sola pantalla para todo (y Mochila con Cofre o Barril):**
+  * Arriba, su nombre y lo que está haciendo, su vida en corazones, su nivel y su barra de experiencia. En medio, como en el caballo: su equipo (mano principal arriba, secundaria abajo), su modelo en 3D y su inventario de 9 ranuras. Abajo, tu inventario, para pasarle cosas con `Shift + clic`.
+  * A la izquierda, una columna de botones con icono: sus cuatro modos (el activo con borde verde) y, debajo, su estación, subirlo a tu cabeza u hombro (o bajarlo) y empaquetarlo. Cada botón explica lo que hace al pasar el ratón.
   * Hazle clic derecho con un cofre o barril para ponerle una mochila visible en la espalda: con ella recoge automáticamente los objetos que caen cerca.
 * 🧗 **Transporte en el Hombro / Cabeza & Vuelo con Elytras:**
-  * Súbelo a tu cabeza o a un hombro cuando sea pequeño (Nivel ≤ 4) para cruzar ríos o explorar cuevas: va agarrado a ti como un accesorio, no te empuja y se ve en tu inventario aunque corras, saltes o vueles. Agáchate o usa «Bájate» en su menú para bajarlo.
+  * Súbelo a tu cabeza o a un hombro cuando sea pequeño (Nivel ≤ 4) para cruzar ríos o explorar cuevas: va agarrado a ti como un accesorio, no te empuja y se ve en tu inventario aunque corras, saltes o vueles. Agáchate o usa «Bájate» en su pantalla para bajarlo.
   * ¡Si planeas con tus **Elytras**, tu Blockmate adoptará una pose aerodinámica contra el viento!
 * 📦 **Empaquetado Portátil ("Pocket Blockmate"):**
   * Guárdalo como un cubo en tu inventario con el Silbato, con todos sus datos NBT, nivel y botín protegidos, ideal para cruzar portales del Nether o viajar distancias kilométricas.
@@ -109,12 +110,11 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
 |---|---|
 | **Domesticar** | Clic derecho con el alimento o material respectivo. |
 | **Modo Guardia** | Ataca a los monstruos que se acerquen a su puesto (radio de 12 bloques). En los demás modos solo defiende a su dueño o responde a quien lo ataca. |
-| **Menú del Blockmate** | Clic derecho con la mano vacía, o la tecla `B` (el que miras o el más cercano; se cambia en Controles). Muestra su modelo, vida, nivel, XP, qué está haciendo y qué lleva en las manos; desde ahí eliges modo (*Sentar, Seguir, Guardia, Vagar*), su estación, su inventario, subirlo a la cabeza u hombro, bajarlo y empaquetarlo. |
+| **Su pantalla** | Clic derecho con la mano vacía, `Shift + clic derecho` o la tecla `B` (el que miras o el más cercano; se cambia en Controles). Ahí están su vida, nivel, XP, equipo e inventario, y los botones de modo (*Sentar, Seguir, Guardia, Vagar*), estación, cabeza, hombro, bajarlo y empaquetarlo. Se cierra con `Esc`, `E` o `B`. |
 | **Modo Seguir** | Te sigue de cerca sin ponerse a pasear: arranca cuando te alejas unos 4 bloques, se para a 2 y se teletransporta a tu lado si quedas a más de 12. |
-| **Abrir GUI / Inventario** | `Shift + Clic Derecho` sobre el Blockmate domesticado. |
 | **Adornar con Flor** | Clic derecho con una flor (Blockmate de Césped). |
 | **Retirar Flor** | `Shift + Clic Derecho` con tijeras o mano vacía. |
-| **Equipar Armas / Escudos** | Solo desde su inventario: colócalos en sus dos ranuras de la izquierda. Hacerle clic derecho con un arma abre su inventario. |
+| **Equipar Armas / Escudos** | Solo desde su pantalla: colócalos en sus dos ranuras junto a su modelo. Hacerle clic derecho con un arma abre su pantalla. |
 | **Equipar Mochila** | Clic derecho con un Cofre o Barril (mochila visible que recoge objetos cercanos). |
 | **Encender Fuego (Nether)** | Clic derecho con Mechero o Carga Ígnea. |
 | **Raspar Óxido / Cera** | Clic derecho con cualquier Hacha. |
@@ -127,7 +127,7 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
 
 ## 🧰 Estaciones de Bloque
 
-Haz clic derecho sobre tu Blockmate con la mano vacía y elige el primer botón del menú. Se abre la pantalla normal del juego.
+Abre su pantalla (clic derecho con la mano vacía o `B`) y pulsa el botón de su bloque, el primero bajo los modos. Se abre la pantalla normal del juego.
 
 | Blockmate | Función |
 |---|---|

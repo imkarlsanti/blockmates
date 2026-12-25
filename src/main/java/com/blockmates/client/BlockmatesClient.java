@@ -1,7 +1,6 @@
 package com.blockmates.client;
 
 import com.blockmates.Blockmates;
-import com.blockmates.client.gui.BlockmateMenuScreen;
 import com.blockmates.client.gui.BlockmateScreen;
 import com.blockmates.client.renderer.entity.BlockmateRenderer;
 import com.blockmates.client.renderer.entity.model.BlockmateModel;
@@ -54,7 +53,6 @@ public class BlockmatesClient implements ClientModInitializer {
 		EntityRendererRegistry.register(Blockmates.BLOCKMATE, BlockmateRenderer::new);
 
 		MenuScreens.register(Blockmates.BLOCKMATE_MENU, BlockmateScreen::new);
-		MenuScreens.register(Blockmates.BLOCKMATE_ACTION_MENU, BlockmateMenuScreen::new);
 
 		// Tecla del menú del Blockmate (B): el que miras, o el más cercano tuyo (primero el que llevas encima)
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("blockmates", "main"));

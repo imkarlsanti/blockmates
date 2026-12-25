@@ -38,7 +38,7 @@ public record OpenBlockmateMenuPayload(int entityId) implements CustomPacketPayl
 			player.sendOverlayMessage(Component.translatable("blockmates.msg.none_nearby"));
 			return;
 		}
-		target.openActionMenu(player);
+		target.openScreen(player);
 	}
 
 	@Nullable

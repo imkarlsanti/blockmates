@@ -2,7 +2,6 @@ package com.blockmates;
 
 import com.blockmates.entity.blockmate.BlockmateEntity;
 import com.blockmates.entity.blockmate.BlockmateType;
-import com.blockmates.inventory.BlockmateActionMenu;
 import com.blockmates.inventory.BlockmateMenu;
 import com.blockmates.item.BlockmateItem;
 import com.blockmates.item.BlockmateWhistleItem;
@@ -62,11 +61,6 @@ public class Blockmates implements ModInitializer {
 			BuiltInRegistries.MENU,
 			Identifier.fromNamespaceAndPath(MODID, "blockmate_menu"),
 			new MenuType<>(BlockmateMenu::new, FeatureFlagSet.of())
-	);
-	public static final MenuType<BlockmateActionMenu> BLOCKMATE_ACTION_MENU = Registry.register(
-			BuiltInRegistries.MENU,
-			Identifier.fromNamespaceAndPath(MODID, "blockmate_menu_actions"),
-			new MenuType<>(BlockmateActionMenu::new, FeatureFlagSet.of())
 	);
 
 	public static final SoundEvent BLOCKMATE_WHISTLE_SOUND = Registry.register(

@@ -2,7 +2,6 @@ package com.blockmates.entity.blockmate;
 
 import com.blockmates.Blockmates;
 import com.blockmates.client.renderer.entity.state.WeaponKind;
-import com.blockmates.inventory.BlockmateActionMenu;
 import com.blockmates.inventory.BlockmateMenu;
 import com.blockmates.item.BlockmateItem;
 import net.minecraft.core.BlockPos;
@@ -32,7 +31,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -607,9 +605,13 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		this.setItemInHand(InteractionHand.OFF_HAND, this.inventory.getItem(1));
 	}
 
+	/**
+	 * Sus manos y sus ranuras de equipo comparten el mismo objeto (no una copia): así el desgaste del arma o del
+	 * escudo se ve al momento en su pantalla, y cerrarla no devuelve la durabilidad que ya gastó.
+	 */
 	public void syncEquipmentToInventory() {
-		this.inventory.setItem(0, this.getMainHandItem().copy());
-		this.inventory.setItem(1, this.getOffhandItem().copy());
+		this.inventory.setItem(0, this.getMainHandItem());
+		this.inventory.setItem(1, this.getOffhandItem());
 	}
 
 	public BlockmateType getBlockmateType() {
@@ -1158,8 +1160,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 			// Con uno en la mano se abre directamente el inventario para ponérselo.
 			if (BlockmateMenu.isEquipable(itemstack)) {
 				if (!this.level().isClientSide()) {
-					syncEquipmentToInventory();
-					player.openMenu(this);
+					openScreen(player);
 					player.sendOverlayMessage(Component.translatable("blockmates.msg.equip_in_inventory"));
 				}
 				return InteractionResult.SUCCESS;
@@ -1212,11 +1213,10 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 				return InteractionResult.SUCCESS;
 			}
 
-			// Shift + Click: Abre la GUI
+			// Shift + clic: también abre su pantalla
 			if (player.isShiftKeyDown()) {
 				if (!this.level().isClientSide()) {
-					syncEquipmentToInventory();
-					player.openMenu(this);
+					openScreen(player);
 				}
 				return InteractionResult.SUCCESS;
 			}
@@ -1265,7 +1265,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 			// Clic derecho con la mano vacía: menú de acciones
 			if (itemstack.isEmpty() && hand == InteractionHand.MAIN_HAND) {
 				if (!this.level().isClientSide()) {
-					openActionMenu(player);
+					openScreen(player);
 				}
 				return InteractionResult.SUCCESS;
 			}
@@ -1284,9 +1284,13 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		return false;
 	}
 
-	/** Lo abre el clic derecho con la mano vacía y la tecla del menú (también con el Blockmate cargado). */
-	public void openActionMenu(Player player) {
-		player.openMenu(new SimpleMenuProvider((syncId, inventory, user) -> new BlockmateActionMenu(syncId, menuData(), this), getDisplayName()));
+	/**
+	 * Abre su pantalla (equipo, inventario, modos y acciones). La abren el clic derecho con la mano vacía, Shift + clic
+	 * derecho y la tecla del menú (también con el Blockmate cargado).
+	 */
+	public void openScreen(Player player) {
+		syncEquipmentToInventory();
+		player.openMenu(this);
 	}
 
 	@Override
