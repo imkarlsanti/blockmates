@@ -22,6 +22,8 @@ public class BlockmateRenderState extends ArmedEntityRenderState {
 	public final ItemStackRenderState flowerState = new ItemStackRenderState();
 	public final ItemStackRenderState chestState = new ItemStackRenderState();
 	public final ItemStackRenderState fireState = new ItemStackRenderState();
+	/** Lo que está comiendo, en sus manos delante de la boca. */
+	public final ItemStackRenderState foodState = new ItemStackRenderState();
 	/** Cargado por su dueño (en la cabeza o en un hombro): lo dibuja la capa del jugador, sin nada en las manos. */
 	public boolean clinging = false;
 	/** Dónde va cargado y cómo vuela quien lo lleva (constantes CARRY_ y FLIGHT_ de BlockmateEntity). */

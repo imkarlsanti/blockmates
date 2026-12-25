@@ -87,6 +87,10 @@ public final class BlockmateAnimator {
 		public float shakeProgress = -1.0F;
 		/** Agua sobre sus pies, en píxeles del modelo (0 fuera del agua): nada con la cabeza fuera. */
 		public float waterDepth;
+		/** Acciones que manda el servidor (ticks que quedan, como happyTicks): comer, despertarse, saludar, asustarse. */
+		public int eatTicks, wakeTicks, greetTicks, scaredTicks;
+		/** Baila (suena un tocadiscos cerca) y duerme junto a su dueño acostado. */
+		public boolean dancing, cuddling;
 	}
 
 	/** Cómo se mueve cada material. */
@@ -199,6 +203,15 @@ public final class BlockmateAnimator {
 	/** Altura del cuerpo en el agua (sigue la línea del agua con suavidad). */
 	private final Spring floatY = new Spring();
 
+	// ---- Acciones del servidor ----
+	private static final float EAT_SECONDS = 1.5F, WAKE_SECONDS = 2.4F, GREET_SECONDS = 2.2F;
+	private float eatStart = -10.0F, wakeStart = -10.0F, greetStart = -10.0F, scaredStart = -10.0F;
+	private int lastEat, lastWake, lastGreet, lastScared;
+	/** Pesos de los estados largos: bailando, asustado y acurrucado junto a su dueño. */
+	private float danceW, scaredW, cuddleW;
+	/** Compases bailados (2 por segundo); cuánto entrecierra los ojos de gusto en este cuadro. */
+	private float danceBeats, joySquint;
+
 	// ---- Gestos ----
 	private Fidget fidget;
 	private Fidget lastFidget;
@@ -310,8 +323,9 @@ public final class BlockmateAnimator {
 		boolean sitting = in.sitting && grounded;
 		boolean happy = t - this.happyStart < 1.8F;
 		boolean celebrating = t - this.celebrateStart < 1.6F;
+		updateActions(in, t, dt);
 		boolean quiet = speed < 0.2F && grounded && !swimming && !in.aggressive && in.hurtTime <= 0 && !happy && !celebrating
-				&& !in.interested && this.airW < 0.1F;
+				&& !in.interested && this.airW < 0.1F && !busy(t);
 		if (dt > 0.0F) {
 			this.calm = quiet ? this.calm + dt : 0.0F;
 		}
@@ -574,8 +588,19 @@ public final class BlockmateAnimator {
 
 		// ---- Reacciones ----
 		applyHurt(t);
+		applyEat(t, m, rightFree, leftFree);
 		applyHappy(t, m, rightFree, leftFree);
 		applyShake(in.shakeProgress, 1.0F, m);
+		float still = (1.0F - this.walkW) * (1.0F - this.swimW) * (1.0F - this.airW);
+		applyDance(dt, m, rightFree, leftFree, this.danceW * still, 1.0F - this.sitW);
+		applyScared(t, m, this.scaredW, 1.0F);
+		applyGreet(t, m, rightFree, leftFree);
+		applyWake(t, m, rightFree, leftFree, 1.0F);
+		// Dormido junto a su dueño: acurrucado y un poco ladeado, con los brazos recogidos
+		p.bodyRoll += 5.0F * this.cuddleW;
+		p.bodyPitch += 1.0F * this.cuddleW;
+		p.rightArmRoll -= 5.0F * this.cuddleW;
+		p.leftArmRoll += 5.0F * this.cuddleW;
 
 		// ---- Gestos de aburrimiento ----
 		updateFidget(quiet && this.sleepW < 0.2F, sitting, rightFree > 0.5F && leftFree > 0.5F, dt);
@@ -641,6 +666,184 @@ public final class BlockmateAnimator {
 			float e = envelope(age / 0.45F);
 			this.pose.bodyRoll += Mth.sin(age * 42.0F) * 6.0F * e;
 		}
+	}
+
+	/** Flancos de subida de las acciones del servidor y pesos de los estados largos (en el suelo y cargado). */
+	private void updateActions(Input in, float t, float dt) {
+		if (in.eatTicks > this.lastEat) {
+			this.eatStart = t;
+			this.calm = 0.0F;
+		}
+		if (in.wakeTicks > this.lastWake) {
+			this.wakeStart = t;
+			this.calm = 0.0F;
+		}
+		if (in.greetTicks > this.lastGreet) {
+			this.greetStart = t;
+			this.calm = 0.0F;
+		}
+		if (in.scaredTicks > this.lastScared) {
+			// Otro trueno: da un respingo (si no acababa de darlo)
+			if (t - this.scaredStart > 1.0F) {
+				this.flinch.kick(-150.0F);
+				this.squash.kick(-1.1F);
+				this.flap.kick(90.0F);
+			}
+			this.scaredStart = t;
+			this.calm = 0.0F;
+		}
+		this.lastEat = in.eatTicks;
+		this.lastWake = in.wakeTicks;
+		this.lastGreet = in.greetTicks;
+		this.lastScared = in.scaredTicks;
+		this.danceW = approach(this.danceW, in.dancing ? 1.0F : 0.0F, dt, 0.35F);
+		this.scaredW = approach(this.scaredW, in.scaredTicks > 0 ? 1.0F : 0.0F, dt, in.scaredTicks > 0 ? 0.08F : 0.7F);
+		this.cuddleW = approach(this.cuddleW, in.cuddling ? 1.0F : 0.0F, dt, 0.8F);
+		if (in.dancing) {
+			this.danceBeats = (this.danceBeats + dt * 2.0F) % 64.0F;
+		}
+	}
+
+	/** Ocupado en una acción (no hace gestos de aburrimiento ni se duerme). */
+	private boolean busy(float t) {
+		return t - this.eatStart < EAT_SECONDS || t - this.greetStart < GREET_SECONDS || t - this.wakeStart < WAKE_SECONDS
+				|| this.danceW > 0.1F || this.scaredW > 0.1F;
+	}
+
+	private float flyingWeight() {
+		return Math.max(this.elytraBlend, this.flightBlend);
+	}
+
+	/**
+	 * Come: sostiene la comida con las dos manos delante de la boca y la mordisquea (cabecea con cada mordisco), con
+	 * los ojos entrecerrados de gusto.
+	 */
+	private void applyEat(float t, Material m, float rightFree, float leftFree) {
+		float age = t - this.eatStart;
+		if (age < 0.0F || age >= EAT_SECONDS) {
+			return;
+		}
+		BlockmatePose p = this.pose;
+		float x = age / EAT_SECONDS;
+		float hold = keys(x, new float[] {0.0F, 0.12F, 0.85F, 1.0F}, 0.0F, 1.0F, 1.0F, 0.0F);
+		float bite = Math.max(0.0F, Mth.sin(age * 22.0F)) * smoothstep(0.08F, 0.2F, x) * (1.0F - smoothstep(0.82F, 0.95F, x));
+		p.rightArmPitch += -70.0F * hold * rightFree;
+		p.leftArmPitch += -70.0F * hold * leftFree;
+		p.rightArmYaw += -9.0F * hold * rightFree;
+		p.leftArmYaw += 9.0F * hold * leftFree;
+		p.rightArmRoll -= 6.0F * hold;
+		p.leftArmRoll += 6.0F * hold;
+		p.bodyPitch += (5.0F + 4.0F * bite) * hold;
+		p.bodyY += 0.35F * bite;
+		p.scaleY *= 1.0F - 0.035F * bite * m.squash;
+		p.scaleX *= 1.0F + 0.02F * bite * m.squash;
+		this.joySquint = Math.max(this.joySquint, 0.7F * hold);
+	}
+
+	/**
+	 * Baila con la música (2 compases por segundo): rebota en cada compás, se mece de lado cada dos, levanta los
+	 * brazos por turnos, da pasitos y gira la cintura cada cuatro; los ojos, de gusto.
+	 *
+	 * @param legs 1 de pie (da pasitos); 0 sentado o cargado
+	 */
+	private void applyDance(float dt, Material m, float rightFree, float leftFree, float w, float legs) {
+		if (w <= 0.001F) {
+			return;
+		}
+		BlockmatePose p = this.pose;
+		float b = this.danceBeats;
+		float pi = (float) Math.PI;
+		float bounce = Math.abs(Mth.sin(b * pi));
+		float sway = Mth.sin(b * pi);
+		float twist = Mth.sin(b * pi * 0.5F);
+		float right = Math.max(0.0F, sway), left = Math.max(0.0F, -sway);
+		p.bodyY -= 1.5F * bounce * m.bounce * w;
+		p.scaleY *= 1.0F + (0.05F * bounce - 0.025F) * m.squash * w;
+		p.bodyRoll += 8.0F * sway * w;
+		p.bodyYaw += 12.0F * twist * w;
+		p.rightArmPitch += (-85.0F - 55.0F * right) * w * rightFree;
+		p.leftArmPitch += (-85.0F - 55.0F * left) * w * leftFree;
+		p.rightArmRoll += (10.0F + 8.0F * bounce) * w;
+		p.leftArmRoll -= (10.0F + 8.0F * bounce) * w;
+		p.rightLegPitch += -18.0F * right * w * legs;
+		p.leftLegPitch += -18.0F * left * w * legs;
+		this.joySquint = Math.max(this.joySquint, 0.45F * w);
+	}
+
+	/**
+	 * Asustado por un trueno: encogido y tembloroso, con los brazos pegados al cuerpo y los ojos muy abiertos mirando
+	 * a todos lados.
+	 *
+	 * @param weight 1 en el suelo; menos cargado (encima de ti sobre todo se agarra fuerte)
+	 */
+	private void applyScared(float t, Material m, float w, float weight) {
+		if (w <= 0.001F) {
+			return;
+		}
+		BlockmatePose p = this.pose;
+		float k = w * weight;
+		float tremble = Mth.sin(t * 58.0F) * 0.6F + Mth.sin(t * 41.0F + 1.3F) * 0.4F;
+		p.bodyRoll += 2.2F * tremble * k;
+		p.bodyYaw += 1.4F * Mth.sin(t * 47.0F) * k;
+		p.bodyY += 1.0F * k;
+		p.bodyPitch += 3.0F * k;
+		p.scaleY *= 1.0F - 0.06F * k * m.squash;
+		p.scaleX *= 1.0F + 0.03F * k * m.squash;
+		p.rightArmPitch += -22.0F * k;
+		p.leftArmPitch += -22.0F * k;
+		p.rightArmRoll -= 7.0F * k;
+		p.leftArmRoll += 7.0F * k;
+		p.rightLegRoll -= 3.0F * k;
+		p.leftLegRoll += 3.0F * k;
+	}
+
+	/**
+	 * Te saluda al volver: se yergue al verte, da dos saltitos y te saluda con la mano (la que tenga libre).
+	 */
+	private void applyGreet(float t, Material m, float rightFree, float leftFree) {
+		float age = t - this.greetStart;
+		if (age < 0.0F || age >= GREET_SECONDS) {
+			return;
+		}
+		BlockmatePose p = this.pose;
+		float x = age / GREET_SECONDS;
+		float perk = keys(x, new float[] {0.0F, 0.06F, 0.16F, 0.3F}, 0.0F, 1.0F, 0.2F, 0.0F);
+		p.scaleY *= 1.0F + 0.08F * perk * m.squash;
+		p.bodyPitch += -8.0F * perk;
+		float hops = x > 0.1F && x < 0.55F ? Math.abs(Mth.sin((x - 0.1F) / 0.45F * (float) Math.PI * 2.0F)) : 0.0F;
+		p.bodyY -= 2.4F * hops * m.bounce;
+		p.rightLegPitch -= 14.0F * hops;
+		p.leftLegPitch -= 14.0F * hops;
+		float wave = keys(x, new float[] {0.0F, 0.12F, 0.85F, 1.0F}, 0.0F, 1.0F, 1.0F, 0.0F);
+		float shake = 8.0F + Mth.sin(age * 26.0F) * 14.0F;
+		if (rightFree >= leftFree) {
+			p.rightArmPitch += -150.0F * wave * rightFree;
+			p.rightArmRoll += shake * wave * rightFree;
+			p.bodyRoll += -3.0F * wave;
+		} else {
+			p.leftArmPitch += -150.0F * wave * leftFree;
+			p.leftArmRoll -= shake * wave * leftFree;
+			p.bodyRoll += 3.0F * wave;
+		}
+		this.joySquint = Math.max(this.joySquint, 0.6F * wave);
+	}
+
+	/** Al despertarse su dueño: se estira con los brazos arriba y bosteza. */
+	private void applyWake(float t, Material m, float rightFree, float leftFree, float weight) {
+		float age = t - this.wakeStart;
+		if (age < 0.0F || age >= WAKE_SECONDS) {
+			return;
+		}
+		BlockmatePose p = this.pose;
+		float x = age / WAKE_SECONDS;
+		float up = keys(x, new float[] {0.0F, 0.25F, 0.6F, 0.8F, 1.0F}, 0.0F, 1.0F, 1.0F, 0.3F, 0.0F) * weight;
+		p.rightArmPitch += -135.0F * up * rightFree;
+		p.leftArmPitch += -135.0F * up * leftFree;
+		p.rightArmRoll += -6.0F * up;
+		p.leftArmRoll -= -6.0F * up;
+		p.bodyPitch += -9.0F * up;
+		p.scaleY *= 1.0F + 0.07F * up * m.squash;
+		this.yawnClose = Math.max(this.yawnClose, keys(x, new float[] {0.0F, 0.3F, 0.7F, 1.0F}, 0.0F, 1.0F, 1.0F, 0.0F) * weight);
 	}
 
 	private void applyHappy(float t, Material m, float rightFree, float leftFree) {
@@ -896,7 +1099,8 @@ public final class BlockmateAnimator {
 		this.jiggle.update(0.0F, 13.0F, 0.12F, dt);
 
 		// ---- Tranquilo encima de su dueño quieto: gestos y, con mucho rato, se duerme ----
-		boolean still = speed < 0.3F && !airborne && in.carryFlight == 0 && Math.abs(this.cTurn) < 40.0F;
+		updateActions(in, t, dt);
+		boolean still = speed < 0.3F && !airborne && in.carryFlight == 0 && Math.abs(this.cTurn) < 40.0F && !busy(t);
 		if (dt > 0.0F) {
 			this.calm = still ? this.calm + dt : 0.0F;
 		}
@@ -989,7 +1193,7 @@ public final class BlockmateAnimator {
 			float armWind = Mth.clamp(this.cvF * 2.0F + this.caF * 0.3F, -20.0F, 26.0F);
 			this.rightArmLimb.update(armWind * 0.5F * grounded, 0.0F, dt);
 			this.leftArmLimb.update(armWind * 0.5F * grounded, 0.0F, dt);
-			this.grip.update(this.excitement > 0.5F || this.carryFallPose > 0.3F ? 1.0F : 0.0F, 10.0F, 0.5F, dt);
+			this.grip.update(this.excitement > 0.5F || this.carryFallPose > 0.3F || this.scaredW > 0.3F ? 1.0F : 0.0F, 10.0F, 0.5F, dt);
 		}
 		float legX = head ? Math.min(this.rightLegLimb.x(), 6.0F) : this.rightLegLimb.x();
 		float legXL = head ? Math.min(this.leftLegLimb.x(), 6.0F) : this.leftLegLimb.x();
@@ -1061,6 +1265,12 @@ public final class BlockmateAnimator {
 					calmW * awake, head, innerIsLeft);
 		}
 		applyHappy(t, m, onShoulder && innerIsLeft ? 0.0F : 1.0F, onShoulder && !innerIsLeft ? 0.0F : 1.0F);
+		// Encima de ti también baila (sin pasos), tiembla agarrado con los truenos y se estira al despertarse
+		float freeR = onShoulder && !innerIsLeft ? 0.0F : 1.0F;
+		float freeL = onShoulder && innerIsLeft ? 0.0F : 1.0F;
+		applyDance(dt, m, freeR * (head ? 0.0F : 1.0F), freeL * (head ? 0.0F : 1.0F), this.danceW * 0.6F * (1.0F - flyingWeight()), 0.0F);
+		applyScared(t, m, this.scaredW, 0.6F);
+		applyWake(t, m, freeR, freeL, 0.6F);
 		// Mojado encima de ti también se sacude (con más cuidado, para no caerse)
 		this.wetW = approach(this.wetW, in.wet ? 1.0F : 0.0F, dt, in.wet ? 0.4F : 0.9F);
 		applyShake(in.shakeProgress, 0.65F, m);
@@ -1156,9 +1366,12 @@ public final class BlockmateAnimator {
 
 		// Vistazos: los ojos saltan a otro punto cada pocos segundos cuando está tranquilo
 		if (t >= this.nextGlance) {
-			this.nextGlance = t + 1.2F + this.random.nextFloat() * 2.6F;
-			boolean calmNow = this.calm > 1.5F;
-			this.glanceTargetX = calmNow ? (this.random.nextFloat() * 2.0F - 1.0F) * 0.7F : 0.0F;
+			boolean scared = this.scaredW > 0.5F;
+			// Asustado mira a todos lados, rápido
+			this.nextGlance = t + (scared ? 0.25F + this.random.nextFloat() * 0.4F : 1.2F + this.random.nextFloat() * 2.6F);
+			boolean calmNow = this.calm > 1.5F || scared;
+			float reach = scared ? 1.3F : 0.7F;
+			this.glanceTargetX = calmNow ? (this.random.nextFloat() * 2.0F - 1.0F) * reach : 0.0F;
 			this.glanceTargetY = calmNow ? (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F : 0.0F;
 		}
 		float targetX = this.glanceTargetX + this.glanceX;
@@ -1192,6 +1405,9 @@ public final class BlockmateAnimator {
 		open = Mth.lerp(this.yawnClose, open, 0.15F);
 		this.yawnClose = 0.0F;
 		open = Mth.lerp(this.wetW * 0.5F, open, 0.7F);
+		open = Mth.lerp(this.joySquint, open, 0.5F);
+		this.joySquint = 0.0F;
+		open = Mth.lerp(this.scaredW, open, 1.3F);
 		open = Mth.lerp(Mth.clamp(this.shakeSquint * 1.6F, 0.0F, 1.0F), open, 0.12F);
 		this.shakeSquint = 0.0F;
 		open = Mth.lerp(this.sleepW, open, 0.1F);
@@ -1384,6 +1600,16 @@ public final class BlockmateAnimator {
 		this.lastCelebrate = in.celebrateTicks;
 		this.wetW = in.wet ? 1.0F : 0.0F;
 		this.floatY.reset(0.0F);
+		this.lastEat = in.eatTicks;
+		this.lastWake = in.wakeTicks;
+		this.lastGreet = in.greetTicks;
+		this.lastScared = in.scaredTicks;
+		this.eatStart = in.eatTicks > 0 ? this.time - (EAT_SECONDS - in.eatTicks / 20.0F) : -10.0F;
+		this.wakeStart = in.wakeTicks > 0 ? this.time - (WAKE_SECONDS - in.wakeTicks / 20.0F) : -10.0F;
+		this.greetStart = in.greetTicks > 0 ? this.time - (GREET_SECONDS - in.greetTicks / 20.0F) : -10.0F;
+		this.danceW = in.dancing ? 1.0F : 0.0F;
+		this.scaredW = in.scaredTicks > 0 ? 1.0F : 0.0F;
+		this.cuddleW = in.cuddling ? 1.0F : 0.0F;
 		this.fidget = null;
 		this.carryFidget = null;
 		for (Spring spring : new Spring[] {this.lean, this.bank, this.squash, this.tuck, this.armLag, this.flap, this.flinch,

@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 
 /**
- * Dibuja la flor de la cabeza, la llama de las maderas del Nether y la mochila de la espalda usando los
+ * Dibuja la flor de la cabeza, la llama de las maderas del Nether, la comida en sus manos y la mochila de la espalda usando los
  * modelos vanilla de sus objetos, así siempre coinciden con las texturas del juego actual.
  */
 public class BlockmateAccessoryLayer extends RenderLayer<BlockmateRenderState, BlockmateModel> {
@@ -47,6 +47,14 @@ public class BlockmateAccessoryLayer extends RenderLayer<BlockmateRenderState, B
 			poseStack.translate(0.0F, -0.2F, 0.0F);
 			poseStack.scale(0.5F, -0.5F, -0.5F);
 			state.fireState.submit(poseStack, collector, 0xF000F0, overlay, state.outlineColor);
+			poseStack.popPose();
+		}
+
+		if (!state.foodState.isEmpty()) {
+			poseStack.pushPose();
+			model.translateToMouth(poseStack);
+			poseStack.scale(0.42F, -0.42F, -0.42F);
+			state.foodState.submit(poseStack, collector, packedLight, overlay, state.outlineColor);
 			poseStack.popPose();
 		}
 

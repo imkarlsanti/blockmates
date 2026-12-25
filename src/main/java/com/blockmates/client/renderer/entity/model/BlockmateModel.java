@@ -548,6 +548,14 @@ public class BlockmateModel extends EntityModel<BlockmateRenderState> implements
 		poseStack.translate(0.0F, -3.0F / 16.0F, 0.0F);
 	}
 
+	/** Coloca el PoseStack delante de su cara, a la altura de la boca (donde sostiene lo que come). */
+	public void translateToMouth(PoseStack poseStack) {
+		this.root().translateAndRotate(poseStack);
+		this.body.translateAndRotate(poseStack);
+		// Justo bajo los ojos (que acaban a 5,8 px), un poco por delante de la cara
+		poseStack.translate(0.0F, 8.6F / 16.0F, -7.2F / 16.0F);
+	}
+
 	/**
 	 * Coloca el PoseStack sobre la espalda del cuerpo (donde va la mochila).
 	 */

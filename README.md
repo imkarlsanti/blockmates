@@ -28,6 +28,12 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
   * Nadan a lo perrito: con la cabeza fuera del agua, reman con los brazos por delante, patalean detrás y salpican al avanzar.
   * Mojados (por el agua o la lluvia) se ven más oscuros y gotean; en cuanto se quedan quietos en tierra firme, o encima de ti, se sacuden el agua como un perro, con su sonido y sus gotas.
   * Cargados se agarran de verdad: en tu cabeza, con las manos por los lados y las piernas por detrás; en tu hombro, con la mano de dentro apoyada en tu cabeza y las piernas colgando por delante. Se mecen con tus pasos, se quedan atrás al arrancar y en las curvas, levantan los brazos al correr o caer, se pegan a ti con elytras y abren los brazos en vuelo creativo.
+* 🐾 **Vida Propia:**
+  * **Come con las dos manos:** sostiene la comida delante de la boca y la mordisquea, con migas y ruiditos; mientras come no se mueve y al terminar se alegra. Al domesticarlo, primero se come lo que le diste y luego verás si te aceptó (corazones) o no (humo).
+  * **Baila** cuando suena un tocadiscos a menos de 8 bloques, incluso encima de tu cabeza.
+  * **Duerme contigo:** cuando te acuestas va junto a tu cama y se duerme; al levantarte se estira y bosteza. En Guardia se queda de guardia, y sentado se duerme donde está si estás cerca.
+  * **Te saluda al volver:** si estuviste lejos (o desconectado) más de un minuto, al verte se yergue, da dos saltitos y te saluda con la mano.
+  * **Le asustan los truenos:** tiembla con los ojos muy abiertos y, si te está siguiendo, se esconde detrás de ti; encima de ti se agarra más fuerte.
 * 🌸 **Adornos Florales en la Cabeza (Blockmate de Césped / Tierra):**
   * Dale cualquier flor vainilla con clic derecho y la portará sobre su cabeza como un adorno 3D.
   * ¿Quieres quitársela o cambiarla? Hazle `Shift + Clic derecho` con unas tijeras o con la mano vacía.
@@ -83,7 +89,7 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
 ### ⚡ 3. Variantes con Mecánicas Especiales Únicas
 
 #### 🥉 El Blockmate de Cobre (Óxido, Hacha y Panal)
-* **Oxidación Progresiva:** Con el tiempo avanza por 4 fases (Normal ➔ Expuesto ➔ Degradado ➔ Oxidado). Cada nivel reduce su velocidad de movimiento un 10%, pero incrementa su armadura un 15%.
+* **Oxidación Progresiva:** Con el tiempo avanza por 4 fases (Normal ➔ Expuesto ➔ Degradado ➔ Oxidado). Cada nivel reduce su velocidad de movimiento un 10%, pero incrementa su armadura un 15%. **Mojado se oxida cuatro veces más rápido** (en el agua, con la lluvia o recién salido, hasta que se sacude).
 * **Estatua Inmóvil de Cobre:** Al alcanzar el 100% de óxido (totalmente verde), se transforma en una **estatua pétrea inmóvil**: su velocidad pasa a 0 y gana +12 puntos de armadura.
 * **Raspado con Hacha:** Haz clic derecho con cualquier hacha para raspar el óxido, descongelar la estatua y devolverle su velocidad con el sonido clásico de raspado.
 * **Encerado con Panal:** Dale un Panal (Honeycomb) para bloquear permanentemente su etapa estética preferida.

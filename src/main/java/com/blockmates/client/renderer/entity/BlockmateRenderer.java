@@ -69,7 +69,7 @@ public class BlockmateRenderer extends MobRenderer<BlockmateEntity, BlockmateRen
 		state.hasChest = entity.hasChest();
 		state.isLit = entity.isLit();
 		state.isFrozenStatue = entity.isFrozenStatue();
-		state.isSitting = entity.isInSittingPose();
+		state.isSitting = entity.isInSittingPose() || entity.isSleepingWithOwner();
 		state.level = entity.getBlockmateLevel();
 		state.hp = (int) Math.ceil(entity.getHealth());
 		state.maxHp = (int) Math.ceil(entity.getMaxHealth());
@@ -82,6 +82,7 @@ public class BlockmateRenderer extends MobRenderer<BlockmateEntity, BlockmateRen
 		state.wetShade = entity.getWetShade(partialTicks);
 		resolver.updateForTopItem(state.flowerState, state.flowerHead, ItemDisplayContext.FIXED, entity.level(), entity, entity.getId());
 		resolver.updateForTopItem(state.chestState, entity.hasChest() ? new ItemStack(Items.CHEST) : ItemStack.EMPTY, ItemDisplayContext.FIXED, entity.level(), entity, entity.getId());
+		resolver.updateForTopItem(state.foodState, entity.getEatingItem(), ItemDisplayContext.FIXED, entity.level(), entity, entity.getId());
 
 		// Llama real (modelo de fuego con la textura animada vanilla) sobre la cabeza de las maderas del Nether encendidas
 		ItemStack flame = ItemStack.EMPTY;
@@ -126,13 +127,20 @@ public class BlockmateRenderer extends MobRenderer<BlockmateEntity, BlockmateRen
 		in.shakeProgress = entity.isShaking() ? entity.getShakeProgress(partial) : -1.0F;
 		// Agua sobre sus pies en píxeles del modelo (el modelo mide 24 px de alto a escala 1)
 		in.waterDepth = in.inWater ? (float) entity.getFluidHeight(FluidTags.WATER) * 16.0F / Math.max(0.1F, entity.getScale()) : 0.0F;
-		in.sitting = entity.isInSittingPose();
-		in.sleepy = in.sitting && entity.level().isDarkOutside();
+		// Dormido junto a su dueño: sentado y dormido
+		in.cuddling = entity.isSleepingWithOwner();
+		in.sitting = entity.isInSittingPose() || in.cuddling;
+		in.sleepy = (in.sitting && entity.level().isDarkOutside()) || in.cuddling;
 		in.lowHealth = entity.getHealth() < entity.getMaxHealth() * 0.3F;
 		in.aggressive = entity.isAggressive();
 		in.interested = entity.isInterested();
 		in.hurtTime = entity.hurtTime;
 		in.happyTicks = entity.happyTicks;
+		in.eatTicks = entity.eatTicks;
+		in.wakeTicks = entity.wakeTicks;
+		in.greetTicks = entity.greetTicks;
+		in.scaredTicks = entity.scaredTicks;
+		in.dancing = entity.isDancing();
 		in.celebrateTicks = entity.celebrateTicks;
 		in.mainKind = WeaponKind.of(entity.getMainHandItem());
 		in.offKind = WeaponKind.of(entity.getOffhandItem());

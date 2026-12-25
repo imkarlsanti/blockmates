@@ -59,6 +59,9 @@ Everything they collect goes straight into their own **9-slot inventory**.
 ### 🌀 Procedural animation
 They move with springs and inertia instead of fixed poses: bouncy steps that keep their feet on the ground, leaning into starts, stops and turns, squashing on landing (jelly-like for slime), irregular blinking, fidgets that never repeat the same way, dozing off when ignored, and reactions to getting hit, eating and levelling up. They sit with their legs stretched out in front, doggy-paddle with their heads above water, and come out of water or rain darker and dripping until they shake themselves dry like a dog. Carried, they really hold on: hands on the sides of your head and legs wrapped behind it, or one hand on your head when they ride your shoulder. They rock with your steps, lag behind when you turn, throw their arms up when you sprint or fall and hug you tight on an elytra.
 
+### 🐾 A life of their own
+They hold their food with both hands and nibble it (crumbs and all), dance when a jukebox plays nearby, come to sleep by your bed when you lie down and stretch when you wake up, greet you with a wave when you come back after a while, and get scared by thunder — trembling and hiding behind you.
+
 ### 🎒 One screen for everything
 Right-click with an empty hand or press **B**: their **hearts, level and XP** and what they're doing right now; their equipment, live 3D model and 9-slot inventory laid out like a horse's; your inventory below; and a column of icon buttons on the side for their **mode, block station, carrying and packing**. Add a **chest or barrel** to give them a visible backpack that picks up items around them.
 
@@ -81,7 +84,7 @@ Put any flower on a Grass Blockmate's head. Light the heads of Nether-wood Block
 | **Diamond** | Devastating critical hits |
 | **Netherite** | The strongest hitter and very durable (second only to Obsidian) |
 | **Obsidian** | The "walking safe": fire-proof, and instead of dying it collapses into a dormant core that keeps its level and every item |
-| **Copper** | Slowly oxidises through 4 stages (slower but tougher); scrape with an axe, protect with honeycomb. Fully oxidised it becomes a statue |
+| **Copper** | Slowly oxidises through 4 stages (slower but tougher), four times faster while wet; scrape with an axe, protect with honeycomb. Fully oxidised it becomes a statue |
 | **Slime & Honey** | Sticky attacks, heals in combat, loot magnet |
 | **Sculk** | Cave radar: makes monsters glow through walls, absorbs XP |
 | **Glowstone** | A walking torch, gives you Night Vision |
@@ -144,6 +147,9 @@ Todo lo que recogen va directo a su **inventario de 9 ranuras**.
 ### 🌀 Animación procedural
 Se mueven con resortes e inercia en vez de poses fijas: pasos con rebote sin hundir los pies, se inclinan al arrancar, frenar y girar, se aplastan al aterrizar (como gelatina el slime), parpadean a ritmo irregular, hacen gestos que no se repiten igual, se duermen si nadie les hace caso y reaccionan a los golpes, a la comida y a subir de nivel. Se sientan con las piernas estiradas delante, nadan a lo perrito con la cabeza fuera del agua y salen del agua o de la lluvia más oscuros y goteando hasta que se sacuden como un perro. Cargados se agarran de verdad: con las manos por los lados de tu cabeza y las piernas por detrás, o con una mano en tu cabeza cuando van en tu hombro. Se mecen con tus pasos, se quedan atrás en las curvas, levantan los brazos al correr o caer y se abrazan a ti con elytras.
 
+### 🐾 Vida propia
+Sostienen la comida con las dos manos y la mordisquean (con migas), bailan cuando suena un tocadiscos cerca, vienen a dormir junto a tu cama cuando te acuestas y se estiran al despertarte, te saludan con la mano cuando vuelves después de un rato y les asustan los truenos: tiemblan y se esconden detrás de ti.
+
 ### 🎒 Una sola pantalla para todo
 Clic derecho con la mano vacía o la tecla **B**: sus **corazones, nivel y XP** y lo que está haciendo; su equipo, su modelo 3D y su inventario de 9 ranuras como en el caballo; tu inventario abajo; y una columna de botones con icono al lado para su **modo, estación, cargarlo y empaquetarlo**. Con un **cofre o barril** les pones una mochila visible que recoge los objetos cercanos.
 
@@ -172,6 +178,14 @@ Minecraft **26.3**, Fabric Loader **0.20.1+**, **Fabric API** y Java **25**.
 **MIT — código abierto.** Cualquiera puede usarlo, modificarlo, redistribuirlo e incluirlo en modpacks conservando el aviso de copyright y la licencia. ¡Se aceptan contribuciones y forks!
 
 ---
+
+## Registro de cambios — 7.8.0
+- Come con las dos manos: sostiene la comida delante de la boca y la mordisquea con migas y ruiditos; quieto mientras come, y al terminar se alegra (también al domesticarlo: primero come y luego salen los corazones o el humo).
+- Baila cuando suena un tocadiscos a menos de 8 bloques, también encima de tu cabeza.
+- Duerme contigo: va junto a tu cama cuando te acuestas y se duerme; al levantarte se estira y bosteza.
+- Te saluda con la mano y dos saltitos cuando vuelves después de más de un minuto lejos o al entrar al mundo.
+- Le asustan los truenos: tiembla, mira a todos lados y se esconde detrás de ti si te sigue; cargado se agarra más fuerte.
+- El cobre mojado se oxida cuatro veces más rápido.
 
 ## Registro de cambios — 7.7.0
 - Sentado ya no le atraviesan los pies el cuerpo: se apoya en su base con las piernas estiradas delante, abiertas para no taparle la cara.

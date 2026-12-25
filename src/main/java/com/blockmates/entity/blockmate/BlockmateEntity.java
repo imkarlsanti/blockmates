@@ -7,6 +7,7 @@ import com.blockmates.item.BlockmateItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -59,6 +60,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -67,11 +69,14 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.JukeboxBlock;
+import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -97,6 +102,12 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	private static final EntityDataAccessor<Boolean> INTERESTED = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.BOOLEAN);
 	/** Mojado: lo decide el servidor y lo ven igual todos los jugadores (también los que llegan después). */
 	private static final EntityDataAccessor<Boolean> WET = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.BOOLEAN);
+	/** Baila: hay un tocadiscos sonando cerca (lo busca el servidor, que sabe si de verdad suena). */
+	private static final EntityDataAccessor<Boolean> DANCING = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.BOOLEAN);
+	/** Duerme junto a su dueño acostado en una cama. */
+	private static final EntityDataAccessor<Boolean> SLEEPING_WITH_OWNER = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.BOOLEAN);
+	/** Lo que está comiendo (se ve en sus manos); vacío si no come. */
+	private static final EntityDataAccessor<ItemStack> EATING_ITEM = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.ITEM_STACK);
 
 	/** Dónde va cargado (getCarrySlot) y cómo está volando quien lo carga (getCarryFlight). */
 	public static final int CARRY_NONE = 0, CARRY_HEAD = 1, CARRY_RIGHT_SHOULDER = 2, CARRY_LEFT_SHOULDER = 3;
@@ -138,6 +149,38 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	/** Empieza a sacudirse el agua (como el lobo) y deja de hacerlo porque se volvió a mojar. */
 	public static final byte EVENT_SHAKE = 103;
 	public static final byte EVENT_SHAKE_STOP = 104;
+	/** Empieza a comer, se despierta (su dueño se levantó de la cama), te saluda al volver y se asusta con un trueno. */
+	public static final byte EVENT_EAT = 105;
+	public static final byte EVENT_WAKE = 106;
+	public static final byte EVENT_GREET = 107;
+	public static final byte EVENT_SCARED = 108;
+	public static final int EAT_TICKS = 30;
+	public static final int WAKE_TICKS = 48;
+	public static final int GREET_TICKS = 44;
+	public static final int SCARED_TICKS = 100;
+	/** Te saluda si estuviste lejos (o desconectado) al menos un minuto. */
+	private static final int GREET_AFTER_TICKS = 1200;
+	private static final double GREET_RANGE = 10.0D;
+	private static final double AWAY_RANGE = 32.0D;
+	/** Los truenos lo asustan a esta distancia; el tocadiscos lo hace bailar a esta otra; tu cama lo llama a esta. */
+	private static final double THUNDER_RANGE = 96.0D;
+	private static final int JUKEBOX_RANGE = 8;
+	private static final double SLEEP_CALL_RANGE = 24.0D;
+	/** Ticks que quedan de cada acción (como happyTicks; el cliente los usa para la animación). */
+	public int eatTicks = 0;
+	public int wakeTicks = 0;
+	public int greetTicks = 0;
+	public int scaredTicks = 0;
+	/** Cuánto lleva lejos de su dueño; empieza "lejos" para saludarte al entrar al mundo. */
+	private int ownerAwayTicks = GREET_AFTER_TICKS;
+	/** Qué avisa al terminar de comer (corazones o humo) y si se alegra. */
+	private byte eatEndEvent;
+	private boolean eatHappyAfter;
+	/** El último tocadiscos que encontró sonando (para no buscarlo cada vez). */
+	@Nullable
+	private BlockPos jukebox;
+	/** Llegó junto a la cama de su dueño (lo marca el objetivo de dormir). */
+	boolean nestled;
 	public int blockTicks = 0;
 	/** Horno del Blockmate de piedra. */
 	private final BlockmateFurnace furnace = new BlockmateFurnace(this);
@@ -259,14 +302,22 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		builder.define(CARRY_FLIGHT, FLIGHT_NONE);
 		builder.define(INTERESTED, false);
 		builder.define(WET, false);
+		builder.define(DANCING, false);
+		builder.define(SLEEPING_WITH_OWNER, false);
+		builder.define(EATING_ITEM, ItemStack.EMPTY);
 	}
 
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(1, new FloatGoal(this));
 		this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+		// Mientras come se queda quieto (sin seguir, pasear ni trabajar)
+		this.goalSelector.addGoal(2, new BlockmateEatGoal(this));
 		this.goalSelector.addGoal(3, new BlockmateRangedAttackGoal(this, 1.0D, 20, 15.0F));
 		this.goalSelector.addGoal(4, new BlockmateMeleeAttackGoal(this, 1.1D, true));
+		// Con un trueno se esconde detrás de ti; cuando te acuestas, va a dormir junto a tu cama
+		this.goalSelector.addGoal(4, new BlockmateHideBehindOwnerGoal(this));
+		this.goalSelector.addGoal(4, new BlockmateSleepWithOwnerGoal(this));
 		// Seguir: va pegado a su dueño (empieza a 4 bloques y para a 2), corre si se queda atrás y se teletransporta a más de 12
 		this.goalSelector.addGoal(5, new BlockmateFollowOwnerGoal(this));
 		this.goalSelector.addGoal(6, new BlockmateGuardGoal(this, 1.0D));
@@ -501,6 +552,182 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		return isWet() ? Math.min(0.75F + getShakeProgress(partialTicks) / 2.0F * 0.25F, 1.0F) : 1.0F;
 	}
 
+	@Override
+	public void tame(Player player) {
+		super.tame(player);
+		this.ownerAwayTicks = 0;
+	}
+
+	public boolean isDancing() {
+		return this.entityData.get(DANCING);
+	}
+
+	public boolean isSleepingWithOwner() {
+		return this.entityData.get(SLEEPING_WITH_OWNER);
+	}
+
+	/** Lo que tiene en las manos mientras come (vacío si no come). */
+	public ItemStack getEatingItem() {
+		return this.entityData.get(EATING_ITEM);
+	}
+
+	/**
+	 * Empieza a comer: lo sostiene con las dos manos delante de la boca y lo mordisquea (ruido y migas) antes de
+	 * alegrarse. Mientras come no se mueve.
+	 *
+	 * @param endEvent qué avisa al terminar (7 corazones, 6 humo), o 0
+	 */
+	private void startEating(ItemStack food, byte endEvent, boolean happyAfter) {
+		this.eatTicks = EAT_TICKS;
+		this.eatEndEvent = endEvent;
+		this.eatHappyAfter = happyAfter;
+		this.entityData.set(EATING_ITEM, food.copyWithCount(1));
+		this.getNavigation().stop();
+		this.level().broadcastEntityEvent(this, EVENT_EAT);
+	}
+
+	private void tickEating() {
+		ItemStack food = getEatingItem();
+		if (food.isEmpty()) {
+			return;
+		}
+		if (!this.isAlive()) {
+			this.entityData.set(EATING_ITEM, ItemStack.EMPTY);
+			this.eatTicks = 0;
+			this.eatEndEvent = 0;
+			this.eatHappyAfter = false;
+			return;
+		}
+		if (this.eatTicks > 0) {
+			this.getNavigation().stop();
+			if (this.eatTicks % 4 == 0 && this.eatTicks > 4 && this.level() instanceof ServerLevel level) {
+				this.playSound(SoundEvents.GENERIC_EAT.value(), 0.5F + 0.3F * this.random.nextFloat(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.4F);
+				float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
+				double reach = this.getBbWidth() * 0.6D;
+				level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromStack(food)),
+						this.getX() - Mth.sin(yaw) * reach, this.getY() + this.getBbHeight() * 0.42D, this.getZ() + Mth.cos(yaw) * reach,
+						4, 0.05D, 0.03D, 0.05D, 0.04D);
+			}
+			return;
+		}
+		// Terminó: corazones (o humo, si no se dejó domesticar), saltitos de alegría y, a veces, un eructito
+		this.entityData.set(EATING_ITEM, ItemStack.EMPTY);
+		if (this.eatEndEvent != 0) {
+			this.level().broadcastEntityEvent(this, this.eatEndEvent);
+		}
+		if (this.eatHappyAfter) {
+			this.level().broadcastEntityEvent(this, EVENT_HAPPY);
+		}
+		if (this.random.nextInt(4) == 0) {
+			this.playSound(SoundEvents.PLAYER_BURP, 0.35F, 1.6F + this.random.nextFloat() * 0.2F);
+		}
+		this.eatEndEvent = 0;
+		this.eatHappyAfter = false;
+	}
+
+	/** Cada segundo mira si hay un tocadiscos sonando cerca: si lo hay, baila. */
+	private void tickDancing() {
+		if ((this.tickCount + this.getId()) % 20 != 0) {
+			return;
+		}
+		boolean dance = this.isAlive() && !this.isFrozenStatue() && this.getTarget() == null && !isSleepingWithOwner() && findPlayingJukebox();
+		if (dance != isDancing()) {
+			this.entityData.set(DANCING, dance);
+		}
+	}
+
+	private boolean findPlayingJukebox() {
+		if (this.jukebox != null && this.jukebox.closerToCenterThan(this.position(), JUKEBOX_RANGE + 2.0D)
+				&& this.level().isLoaded(this.jukebox) && isPlayingJukebox(this.jukebox)) {
+			return true;
+		}
+		this.jukebox = null;
+		BlockPos center = this.blockPosition();
+		BlockPos from = center.offset(-JUKEBOX_RANGE, -3, -JUKEBOX_RANGE);
+		BlockPos to = center.offset(JUKEBOX_RANGE, 3, JUKEBOX_RANGE);
+		// Sin cargar chunks: si alguno de alrededor no está cargado, no busca
+		if (!this.level().hasChunksAt(from, to)) {
+			return false;
+		}
+		for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+			if (isPlayingJukebox(pos)) {
+				this.jukebox = pos.immutable();
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private boolean isPlayingJukebox(BlockPos pos) {
+		BlockState state = this.level().getBlockState(pos);
+		return state.is(Blocks.JUKEBOX) && state.getValue(JukeboxBlock.HAS_RECORD)
+				&& this.level().getBlockEntity(pos) instanceof JukeboxBlockEntity jukeboxEntity && jukeboxEntity.getSongPlayer().isPlaying();
+	}
+
+	/**
+	 * Duerme con su dueño: junto a su cama (lo lleva ahí su objetivo) o donde está si se lo ordenaste sentar cerca.
+	 * Al despertarse su dueño se estira y bosteza.
+	 */
+	private void tickSleepingWithOwner() {
+		LivingEntity owner = this.getOwner();
+		boolean ownerAsleep = owner instanceof Player sleeper && sleeper.isSleeping() && sleeper.level() == this.level();
+		boolean asleep = ownerAsleep && this.isAlive() && !this.isFrozenStatue() && this.getTarget() == null
+				&& (this.nestled || (this.isOrderedToSit() && this.distanceToSqr(owner) < 10.0D * 10.0D));
+		if (asleep != isSleepingWithOwner()) {
+			this.entityData.set(SLEEPING_WITH_OWNER, asleep);
+			if (!asleep && this.isAlive() && this.getTarget() == null) {
+				this.wakeTicks = WAKE_TICKS;
+				this.level().broadcastEntityEvent(this, EVENT_WAKE);
+			}
+		}
+	}
+
+	/**
+	 * Te saluda cuando vuelves: si estuviste lejos (más de 32 bloques, en otra dimensión o desconectado) al menos un
+	 * minuto y te vuelve a ver a menos de 10 bloques. Si en ese momento está ocupado (peleando, comiendo), espera.
+	 */
+	private void tickGreeting() {
+		if (!this.isTame() || !this.isAlive()) {
+			return;
+		}
+		LivingEntity owner = this.getOwner();
+		boolean here = owner != null && owner.isAlive() && !owner.isSpectator() && owner.level() == this.level();
+		if (here && this.isMountedOnOwner()) {
+			// Va encima de ti: no estuvo lejos (al bajarlo no te saluda como si volvieras)
+			this.ownerAwayTicks = 0;
+			return;
+		}
+		double distance = here ? this.distanceToSqr(owner) : Double.MAX_VALUE;
+		if (here && distance < GREET_RANGE * GREET_RANGE && this.hasLineOfSight(owner)) {
+			if (this.ownerAwayTicks < GREET_AFTER_TICKS) {
+				this.ownerAwayTicks = 0;
+			} else if (canGreet(owner)) {
+				this.ownerAwayTicks = 0;
+				this.greetTicks = GREET_TICKS;
+				this.level().broadcastEntityEvent(this, EVENT_GREET);
+				this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.5F + this.random.nextFloat() * 0.3F);
+				this.getLookControl().setLookAt(owner, 30.0F, 30.0F);
+			}
+		} else if (!here || distance > AWAY_RANGE * AWAY_RANGE) {
+			this.ownerAwayTicks = Math.min(GREET_AFTER_TICKS, this.ownerAwayTicks + 10);
+		}
+	}
+
+	private boolean canGreet(LivingEntity owner) {
+		return !this.isFrozenStatue() && this.getTarget() == null && !this.isMountedOnOwner() && !isSleepingWithOwner()
+				&& getEatingItem().isEmpty() && !(owner instanceof Player player && player.isSleeping());
+	}
+
+	/** Un rayo cerca: se asustan todos los Blockmates a menos de 96 bloques (lo llama Blockmates al caer el rayo). */
+	public static void onLightning(ServerLevel level, Vec3 pos) {
+		for (BlockmateEntity blockmate : level.getEntitiesOfClass(BlockmateEntity.class, new AABB(pos, pos).inflate(THUNDER_RANGE))) {
+			if (blockmate.isAlive() && !blockmate.isFrozenStatue()) {
+				blockmate.scaredTicks = SCARED_TICKS;
+				level.broadcastEntityEvent(blockmate, EVENT_SCARED);
+			}
+		}
+	}
+
 	private void cancelShake() {
 		this.shaking = false;
 		this.shakeAnim = 0.0F;
@@ -617,6 +844,14 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 			this.shakeAnimO = 0.0F;
 		} else if (id == EVENT_SHAKE_STOP) {
 			cancelShake();
+		} else if (id == EVENT_EAT) {
+			this.eatTicks = EAT_TICKS;
+		} else if (id == EVENT_WAKE) {
+			this.wakeTicks = WAKE_TICKS;
+		} else if (id == EVENT_GREET) {
+			this.greetTicks = GREET_TICKS;
+		} else if (id == EVENT_SCARED) {
+			this.scaredTicks = SCARED_TICKS;
 		} else {
 			super.handleEntityEvent(id);
 		}
@@ -1023,8 +1258,26 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		if (this.blockTicks > 0) {
 			this.blockTicks--;
 		}
+		if (this.eatTicks > 0) {
+			this.eatTicks--;
+		}
+		if (this.wakeTicks > 0) {
+			this.wakeTicks--;
+		}
+		if (this.greetTicks > 0) {
+			this.greetTicks--;
+		}
+		if (this.scaredTicks > 0) {
+			this.scaredTicks--;
+		}
 
 		if (!this.level().isClientSide()) {
+			tickEating();
+			tickDancing();
+			tickSleepingWithOwner();
+			if (this.tickCount % 10 == 0) {
+				tickGreeting();
+			}
 			// Mojado, ya fuera del agua y quieto (o encima de su dueño): se sacude, como el lobo
 			if (this.isAlive() && isWet() && !this.shaking && !this.isFrozenStatue() && !this.isInWaterOrRain() && !this.isPathFinding()
 					&& (this.onGround() || this.isMountedOnOwner())) {
@@ -1051,7 +1304,9 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 
 			// Copper oxidation aging
 			if (type == BlockmateType.COPPER && !isWaxed() && getOxidationLevel() < 3) {
-				if (this.tickCount % 1200 == 0 && this.getRandom().nextFloat() < 0.20F) {
+				// Mojado (agua, lluvia o recién salido) se oxida cuatro veces más rápido
+				int period = isWet() || this.isInWaterOrRain() ? 300 : 1200;
+				if (this.tickCount % period == 0 && this.getRandom().nextFloat() < 0.20F) {
 					setOxidationLevel(getOxidationLevel() + 1);
 					this.playSound(SoundEvents.COPPER_PLACE, 0.6F, 1.1F);
 					if (this.level() instanceof ServerLevel sl) {
@@ -1213,20 +1468,21 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 
 		if (!this.isTame()) {
 			if (currentType.isTamingItem(itemstack)) {
+				ItemStack food = itemstack.copyWithCount(1);
 				if (!player.getAbilities().instabuild) {
 					itemstack.shrink(1);
 				}
 				if (!this.level().isClientSide()) {
+					// Se lo come y, al terminar, se ve si se dejó domesticar (corazones y alegría) o no (humo)
 					if (this.getRandom().nextInt(3) == 0) {
 						this.tame(player);
 						this.getNavigation().stop();
 						this.setTarget(null);
 						this.setOrderedToSit(false);
 						this.setTaskMode(Mode.FOLLOW);
-						this.level().broadcastEntityEvent(this, (byte) 7);
-						this.level().broadcastEntityEvent(this, EVENT_HAPPY);
+						startEating(food, (byte) 7, true);
 					} else {
-						this.level().broadcastEntityEvent(this, (byte) 6);
+						startEating(food, (byte) 6, false);
 					}
 				}
 				return InteractionResult.SUCCESS;
@@ -1368,14 +1624,14 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 
 			// Alimentar para curar y subir de nivel
 			if (currentType.isFood(itemstack)) {
+				ItemStack food = itemstack.copyWithCount(1);
 				if (!player.getAbilities().instabuild) {
 					itemstack.shrink(1);
 				}
 				if (!this.level().isClientSide()) {
 					this.heal(4.0F);
 					addXp(15);
-					this.level().broadcastEntityEvent(this, (byte) 7);
-					this.level().broadcastEntityEvent(this, EVENT_HAPPY);
+					startEating(food, (byte) 7, true);
 				}
 				this.playSound(SoundEvents.GENERIC_EAT.value(), 1.0F, 1.0F);
 				return InteractionResult.SUCCESS;
@@ -1963,6 +2219,183 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 					double speed = dist > 7.0D ? 1.35D : (dist > 4.5D ? 1.15D : 1.0D);
 					this.blockmate.getNavigation().moveTo(this.owner, speed);
 				}
+			}
+		}
+	}
+
+	/** Mientras come no se mueve: sostiene la comida y la mordisquea. */
+	static class BlockmateEatGoal extends Goal {
+		private final BlockmateEntity blockmate;
+
+		BlockmateEatGoal(BlockmateEntity blockmate) {
+			this.blockmate = blockmate;
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+		}
+
+		@Override
+		public boolean canUse() {
+			return !this.blockmate.getEatingItem().isEmpty() && !this.blockmate.isMountedOnOwner();
+		}
+
+		@Override
+		public void start() {
+			this.blockmate.getNavigation().stop();
+		}
+
+		@Override
+		public void tick() {
+			this.blockmate.getNavigation().stop();
+		}
+	}
+
+	/**
+	 * Asustado por un trueno, si te está siguiendo corre a esconderse detrás de ti (del lado contrario al que miras)
+	 * mientras le dura el susto.
+	 */
+	static class BlockmateHideBehindOwnerGoal extends Goal {
+		private final BlockmateEntity blockmate;
+		@Nullable
+		private LivingEntity owner;
+		private int timeToRecalcPath;
+
+		BlockmateHideBehindOwnerGoal(BlockmateEntity blockmate) {
+			this.blockmate = blockmate;
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+		}
+
+		private boolean scared() {
+			return this.blockmate.scaredTicks > 0 && this.blockmate.isTame() && this.blockmate.getTaskMode() == Mode.FOLLOW
+					&& !this.blockmate.isOrderedToSit() && !this.blockmate.isFrozenStatue() && !this.blockmate.isMountedOnOwner()
+					&& this.blockmate.getTarget() == null && this.blockmate.getEatingItem().isEmpty();
+		}
+
+		@Override
+		public boolean canUse() {
+			LivingEntity owner = this.blockmate.getOwner();
+			if (!scared() || !canHideBehind(owner)) {
+				return false;
+			}
+			this.owner = owner;
+			return true;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return scared() && canHideBehind(this.owner);
+		}
+
+		private boolean canHideBehind(@Nullable LivingEntity owner) {
+			return owner != null && owner.isAlive() && !owner.isSpectator() && owner.level() == this.blockmate.level()
+					&& this.blockmate.distanceToSqr(owner) <= 20.0D * 20.0D && !(owner instanceof Player player && player.isSleeping());
+		}
+
+		@Override
+		public void start() {
+			this.timeToRecalcPath = 0;
+		}
+
+		@Override
+		public void stop() {
+			this.owner = null;
+			this.blockmate.getNavigation().stop();
+		}
+
+		@Override
+		public void tick() {
+			if (this.owner == null) {
+				return;
+			}
+			this.blockmate.getLookControl().setLookAt(this.owner, 20.0F, this.blockmate.getMaxHeadXRot());
+			if (--this.timeToRecalcPath > 0) {
+				return;
+			}
+			this.timeToRecalcPath = this.adjustedTickDelay(5);
+			// Detrás de ti: a 1,4 bloques, en sentido contrario al que miras
+			float yaw = this.owner.getYRot() * Mth.DEG_TO_RAD;
+			double x = this.owner.getX() + Mth.sin(yaw) * 1.4D;
+			double z = this.owner.getZ() - Mth.cos(yaw) * 1.4D;
+			if (this.blockmate.distanceToSqr(x, this.owner.getY(), z) < 0.5D * 0.5D) {
+				this.blockmate.getNavigation().stop();
+			} else {
+				this.blockmate.getNavigation().moveTo(x, this.owner.getY(), z, 1.35D);
+			}
+		}
+	}
+
+	/**
+	 * Cuando su dueño se acuesta en una cama, va a su lado y se duerme (como un gato); si no llega en unos segundos,
+	 * se duerme donde está. En Guardia no: está de guardia. Sentado por orden no se mueve (se duerme ahí si está cerca).
+	 */
+	static class BlockmateSleepWithOwnerGoal extends Goal {
+		private final BlockmateEntity blockmate;
+		@Nullable
+		private Player owner;
+		private int timeToRecalcPath;
+		private int travelTicks;
+
+		BlockmateSleepWithOwnerGoal(BlockmateEntity blockmate) {
+			this.blockmate = blockmate;
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+		}
+
+		private boolean free() {
+			return this.blockmate.isTame() && !this.blockmate.isOrderedToSit() && !this.blockmate.isFrozenStatue()
+					&& !this.blockmate.isMountedOnOwner() && this.blockmate.getTaskMode() != Mode.GUARD && this.blockmate.getTarget() == null;
+		}
+
+		@Override
+		public boolean canUse() {
+			if (!free() || !(this.blockmate.getOwner() instanceof Player player) || !player.isSleeping()
+					|| player.level() != this.blockmate.level() || this.blockmate.distanceToSqr(player) > SLEEP_CALL_RANGE * SLEEP_CALL_RANGE) {
+				return false;
+			}
+			this.owner = player;
+			return true;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return this.owner != null && this.owner.isAlive() && this.owner.isSleeping() && this.owner.level() == this.blockmate.level() && free();
+		}
+
+		@Override
+		public void start() {
+			this.timeToRecalcPath = 0;
+			this.travelTicks = 0;
+			this.blockmate.nestled = false;
+		}
+
+		@Override
+		public void stop() {
+			this.owner = null;
+			this.blockmate.nestled = false;
+			this.blockmate.getNavigation().stop();
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void tick() {
+			if (this.owner == null) {
+				return;
+			}
+			this.blockmate.getLookControl().setLookAt(this.owner, 10.0F, this.blockmate.getMaxHeadXRot());
+			if (this.blockmate.nestled) {
+				this.blockmate.getNavigation().stop();
+				return;
+			}
+			// A tu lado (a menos de 2 bloques) o, si no encuentra camino en 10 segundos, donde esté
+			if (this.blockmate.distanceToSqr(this.owner) < 2.2D * 2.2D || ++this.travelTicks > 200) {
+				this.blockmate.nestled = true;
+				this.blockmate.getNavigation().stop();
+				return;
+			}
+			if (--this.timeToRecalcPath <= 0) {
+				this.timeToRecalcPath = 10;
+				this.blockmate.getNavigation().moveTo(this.owner, 1.0D);
 			}
 		}
 	}

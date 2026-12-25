@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -22,6 +23,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
@@ -119,6 +121,13 @@ public class Blockmates implements ModInitializer {
 		LOGGER.info("Initializing Blockmates for Fabric 0.20.1 / Minecraft 26.3");
 
 		FabricDefaultAttributeRegistry.register(BLOCKMATE, BlockmateEntity.createBlockmateAttributes());
+
+		// Los truenos asustan a los Blockmates cercanos (se esconden detrás de su dueño)
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof LightningBolt) {
+				BlockmateEntity.onLightning(level, entity.position());
+			}
+		});
 
 		// Spawn placements y biomas naturales para Blockmates Orgánicos
 		SpawnPlacements.register(BLOCKMATE, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockmateEntity::checkMobSpawnRules);
