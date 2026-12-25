@@ -44,3 +44,13 @@ jar {
 		rename { "${it}_$projectName"}
 	}
 }
+
+loom {
+	runs {
+		client {
+			// Siempre el mismo jugador en el cliente de prueba: si no, cada arranque entra uno nuevo (Player123, Player456...)
+			// con otra identidad y los Blockmates de antes dejan de ser tuyos.
+			programArgs "--username", "Dev"
+		}
+	}
+}

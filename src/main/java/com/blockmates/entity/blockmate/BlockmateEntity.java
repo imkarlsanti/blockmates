@@ -1292,6 +1292,10 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 			}
 			if (getBlockmateType() == BlockmateType.STONE && this.level() instanceof ServerLevel serverLevel) {
 				this.furnace.tick(serverLevel);
+			} else if (this.tickCount % 20 == 0 && !this.level().isClientSide() && !this.furnace.isEmpty()) {
+				// Ya no es de piedra (lo mejoraste con una receta): suelta lo que tenía en el horno, que sin horno no podrías sacar
+				Containers.dropContents(this.level(), this, this.furnace);
+				this.furnace.clearContent();
 			}
 			BlockmateType type = getBlockmateType();
 			BlockPos pos = this.blockPosition();
@@ -1623,7 +1627,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 			}
 
 			// Alimentar para curar y subir de nivel
-			if (currentType.isFood(itemstack)) {
+			if (currentType.isFood(itemstack) && !isFrozenStatue()) {
 				ItemStack food = itemstack.copyWithCount(1);
 				if (!player.getAbilities().instabuild) {
 					itemstack.shrink(1);
@@ -1637,32 +1641,6 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 				return InteractionResult.SUCCESS;
 			}
 
-			// Evolución a otro tipo de Blockmate
-			for (BlockmateType targetType : BlockmateType.values()) {
-				if (targetType != currentType && targetType.isFood(itemstack)) {
-					// Regla Élite: Netherite SOLO puede evolucionar desde Diamante
-					if (targetType == BlockmateType.NETHERITE && currentType != BlockmateType.DIAMOND) {
-						continue;
-					}
-					if (!player.getAbilities().instabuild) {
-						itemstack.shrink(1);
-					}
-					if (!this.level().isClientSide()) {
-						this.setBlockmateType(targetType);
-						if (targetType != BlockmateType.STONE) {
-							Containers.dropContents(this.level(), this, this.furnace);
-							this.furnace.clearContent();
-						}
-						addXp(30);
-						this.level().broadcastEntityEvent(this, (byte) 7);
-						this.level().broadcastEntityEvent(this, EVENT_CELEBRATE);
-						player.sendOverlayMessage(Component.translatable("blockmates.msg.evolved", targetType.getDisplayName()));
-					}
-					this.playSound(SoundEvents.ANVIL_USE, 0.8F, 1.2F);
-					return InteractionResult.SUCCESS;
-				}
-			}
-
 			// Clic derecho con la mano vacía: menú de acciones
 			if (itemstack.isEmpty() && hand == InteractionHand.MAIN_HAND) {
 				if (!this.level().isClientSide()) {
@@ -1670,6 +1648,14 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 				}
 				return InteractionResult.SUCCESS;
 			}
+		} else if (hand == InteractionHand.MAIN_HAND) {
+			// Es de otro jugador: lo dice, en vez de no hacer nada como si fuera salvaje
+			if (!this.level().isClientSide()) {
+				player.sendOverlayMessage(this.getOwner() instanceof Player owner
+						? Component.translatable("blockmates.msg.owned_by", owner.getName())
+						: Component.translatable("blockmates.msg.not_yours"));
+			}
+			return InteractionResult.CONSUME;
 		}
 
 		// Los Blockmates no se crían ni crecen: evita la lógica de alimentación de Animal (amor / envejecimiento forzado).

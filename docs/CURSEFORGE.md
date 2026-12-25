@@ -91,6 +91,9 @@ Put any flower on a Grass Blockmate's head. Light the heads of Nether-wood Block
 | **Lapis** | Every hit drops extra XP |
 | **Emerald** | Hero of the Village + Luck for you |
 
+## 🧬 Getting them
+They spawn in the wild by biome (grass, each wood in its forest, slime in swamps, sculk in the Deep Dark, stone underground, crimson and warped in the Nether), or you craft a level-1 one from wheat seeds plus two ingredients. To upgrade one you already have to a mineral type, pack it with the whistle and craft its item with a block of iron, gold, diamond, copper, obsidian, glowstone, emerald or lapis; it keeps its level. Netherite comes from a Diamond Blockmate at the smithing table.
+
 ## 🎺 The Whistle
 Craft it with sticks and iron ingots.
 - **Use**: calls every tamed Blockmate within 32 blocks to you.
@@ -159,6 +162,9 @@ Recógelos con el **silbato** para llevarlos en la cabeza (niveles 1–4). Van a
 ### 🌸 Personaliza
 Ponle cualquier flor en la cabeza al Blockmate de Césped. Enciende la cabeza de los Blockmates de madera del Nether con fuego real que ilumina a su alrededor.
 
+## 🧬 Cómo conseguirlos
+Aparecen en la naturaleza según el bioma (césped, cada madera en su bosque, slime en los pantanos, sculk en la Oscuridad Profunda, piedra bajo tierra, carmesí y distorsionado en el Nether), o se craftean de nivel 1 con semillas de trigo y dos ingredientes más. Para mejorar uno que ya tienes a un tipo mineral, empaquétalo con el silbato y craftea su ítem con un bloque de hierro, oro, diamante, cobre, obsidiana, glowstone, esmeralda o lapislázuli; conserva su nivel. El de Netherite sale de uno de Diamante en la mesa de herrería.
+
 ## 🎺 El Silbato
 Se fabrica con palos y lingotes de hierro.
 - **Usar**: llama a todos tus Blockmates domesticados en 32 bloques.
@@ -178,6 +184,12 @@ Minecraft **26.3**, Fabric Loader **0.20.1+**, **Fabric API** y Java **25**.
 **MIT — código abierto.** Cualquiera puede usarlo, modificarlo, redistribuirlo e incluirlo en modpacks conservando el aviso de copyright y la licencia. ¡Se aceptan contribuciones y forks!
 
 ---
+
+## Registro de cambios — 7.8.1
+- Ya no cambian de tipo al darles el material de otro tipo: una flor convertía a cualquiera en Césped y un lingote de netherite se saltaba la mesa de herrería. Para cambiar de tipo están las recetas.
+- La estatua de cobre ya no come.
+- Si mejoras con una receta uno de Piedra que tenía cosas en su horno, ahora las suelta al suelo en vez de quedárselas sin poder sacarlas.
+- Si un Blockmate es de otro jugador, al hacerle clic te dice de quién es (antes no hacía nada y parecía salvaje).
 
 ## Registro de cambios — 7.8.0
 - Come con las dos manos: sostiene la comida delante de la boca y la mordisquea con migas y ruiditos; quieto mientras come, y al terminar se alegra (también al domesticarlo: primero come y luego salen los corazones o el humo).

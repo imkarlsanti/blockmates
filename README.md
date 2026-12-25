@@ -113,11 +113,30 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
 
 ---
 
+## 🧬 Cómo Conseguir Cada Tipo
+
+* **En la naturaleza:** aparecen solos según el bioma. Césped en casi todo el mundo (a veces con una flor en la cabeza), cada madera en su bosque (abedul, abeto en la taiga, jungla, acacia en la sabana, roble oscuro, cerezo y manglar), Roble o Slime en los pantanos, Sculk en la Oscuridad Profunda, Piedra bajo tierra, y Carmesí y Distorsionado en sus bosques del Nether.
+* **En la mesa de crafteo (nivel 1):** semillas de trigo y dos ingredientes más.
+
+| Tipo | Ingredientes |
+|---|---|
+| Césped | Semillas + tierra (o césped, tierra gruesa, podzol) + una flor |
+| Maderas | Semillas + un tronco (o tallo del Nether) + un brote; el tronco decide la madera |
+| Piedra | Semillas + piedra (o roca, pizarra o pizarra rocosa) + carbón (o carbón vegetal) |
+| Slime y Miel | Semillas + bloque de slime o de miel + bola de slime, panal o botella de miel |
+| Sculk | Semillas + bloque de sculk (o catalizador) + fragmento de eco |
+
+* **Minerales (mejorar a uno que ya tienes):** empaquétalo con el silbato y junta su ítem en la mesa de crafteo con un bloque de hierro, oro, diamante, cobre (o cobre en bruto), obsidiana (o llorosa), glowstone, esmeralda o lapislázuli. Conserva su nivel y gana 50 de experiencia.
+* **Netherite:** en la mesa de herrería, con la plantilla de mejora de netherite, un Blockmate de Diamante empaquetado y un lingote de netherite.
+* **Darle el material de otro tipo no lo transforma:** cada uno solo come lo suyo. La estatua de cobre no come hasta que la raspas.
+
+---
+
 ## 🎮 Controles e Interacción
 
 | Acción | Método en el Juego |
 |---|---|
-| **Domesticar** | Clic derecho con el alimento o material respectivo. |
+| **Domesticar** | Clic derecho con el alimento o material respectivo. Si es de otro jugador, al hacerle clic te dice de quién es. |
 | **Modo Guardia** | Ataca a los monstruos que se acerquen a su puesto (radio de 12 bloques). En los demás modos solo defiende a su dueño o responde a quien lo ataca. |
 | **Su pantalla** | Clic derecho con la mano vacía, `Shift + clic derecho` o la tecla `B` (el que miras o el más cercano; se cambia en Controles). Ahí están su vida, nivel, XP, equipo e inventario, y los botones de modo (*Sentar, Seguir, Guardia, Vagar*), estación, cabeza, hombro, bajarlo y empaquetarlo. Se cierra con `Esc`, `E` o `B`. |
 | **Modo Seguir** | Te sigue de cerca sin ponerse a pasear: arranca cuando te alejas unos 4 bloques, se para a 2 y se teletransporta a tu lado si quedas a más de 12. |
