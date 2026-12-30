@@ -1,6 +1,6 @@
 # 🧱 Blockmates — Modern Reborn (Minecraft 26.3 / Fabric 0.20.1)
 
-¡Los compañeros más leales, adorables y protectores regresan completamente renovados para la última era de Minecraft! **Blockmates** es una reimaginación moderna creada desde cero para **Fabric Loader 0.20.1** y **Minecraft 26.3** (Java 25).
+¡Los compañeros más leales, adorables y protectores regresan completamente renovados para la última era de Minecraft! **Blockmates** es una reimaginación moderna del mod **Blocklings**, reescrita para **Fabric Loader 0.20.1** y **Minecraft 26.3** (Java 25).
 
 Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia: cuídalos, aliméntalos, entrénalos en combate, equípalos con armas y escudos como a un verdadero jugador, adórnalos con flores, colócales mochilas en la espalda y desbloquea poderosas habilidades según su material.
 
@@ -190,11 +190,12 @@ Crea el **Silbato de Blockmate** en la mesa de crafteo para convocar a todos tus
 
 ## 🤝 Créditos
 
-* **WillR27** — creador del mod original **Blocklings**, en el que se basa este proyecto. ¡Gracias por la idea, el concepto y la base!
+* **BlueCube** — creó **Blokkit** (2014), el mod que empezó la idea de las mascotas-bloque. Blockmates no usa ningún archivo suyo.
+* **WillR27** — creó **Blocklings** (GPL-3.0), el mod en el que se basa este proyecto. Varias texturas, el icono y el sonido del silbato vienen de ahí. ¡Gracias por la base!
 * **Claude (Anthropic)** — programó el código del mod (reescritura para Minecraft 26.3 y Fabric 0.20.1, nuevas mecánicas, animaciones, GUI y documentación).
 * **imkarlsanti** — idea, dirección del proyecto y pruebas (*vibe coding*).
 * Parte de las texturas derivan de las texturas del propio Minecraft (© Mojang AB / Microsoft). Este proyecto no está afiliado a Mojang ni a Microsoft.
 
 ## 📜 Licencia
 
-Licencia **MIT** (ver el archivo `LICENSE`): código abierto. Cualquiera puede usarlo, modificarlo, redistribuirlo e incluirlo en modpacks, conservando el aviso de copyright y la licencia.
+Licencia **GNU GPL v3.0** (ver `LICENSE` y `NOTICE.md`), la misma que Blocklings: software libre. Cualquiera puede usarlo, modificarlo, redistribuirlo e incluirlo en modpacks. Si distribuyes una versión modificada, debe llevar esta misma licencia, con su código y los créditos.

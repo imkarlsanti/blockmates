@@ -9,14 +9,15 @@
 		"Claude by Anthropic (code)"
 	],
 	"contributors": [
-		"WillR27 (original Blocklings mod this project is based on)"
+		"WillR27 (Blocklings, the mod this project is based on)",
+		"BlueCube (original idea: the Blokkit mod, 2014)"
 	],
 	"contact": {
 		"homepage": "https://www.curseforge.com/minecraft/mc-mods/blockmates",
 		"sources": "https://github.com/imkarlsanti/blockmates",
 		"issues": "https://github.com/imkarlsanti/blockmates/issues"
 	},
-	"license": "MIT",
+	"license": "GPL-3.0-only",
 	"icon": "assets/blockmates/icon.png",
 	"environment": "*",
 	"entrypoints": {

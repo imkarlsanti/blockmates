@@ -10,7 +10,7 @@
 | **Dependencia** | Fabric API (obligatoria) |
 | **Java** | 25 |
 | **Lado** | Cliente y servidor |
-| **Licencia** | MIT (código abierto) |
+| **Licencia** | GNU General Public License v3.0 (GPL-3.0) |
 | **Categorías sugeridas** | Mobs, Adventure and RPG, Utility & QoL |
 | **Etiquetas sugeridas** | pets, companions, tameable, mobs, fabric |
 
@@ -107,13 +107,14 @@ Craft it with sticks and iron ingots.
 - Java **25**
 
 ## 🤝 Credits
-- **WillR27** — creator of the original **Blocklings** mod this project is based on. Thank you for the idea and the foundation!
+- **BlueCube** — created **Blokkit** (2014), the mod that started the idea of block pets. No files from it are used here.
+- **WillR27** — created **Blocklings** (GPL-3.0), the mod this project is based on. Several textures, the icon and the whistle sound come from it. Thank you for the foundation!
 - **Claude (Anthropic)** — wrote the code: the rewrite for Minecraft 26.3 / Fabric, the new mechanics, animations, GUI and docs.
 - **imkarlsanti** — idea, project direction and testing (*vibe coding*).
 - Some textures are derived from Minecraft's own textures (© Mojang AB / Microsoft). Not affiliated with Mojang or Microsoft.
 
 ## 📜 License
-**MIT — open source.** Anyone may use, modify, redistribute and include it in modpacks, as long as the copyright notice and license are kept. Contributions and forks are welcome!
+**GNU GPL v3.0 — free software**, the same license as Blocklings. Anyone may use, modify, redistribute and include it in modpacks. If you distribute a modified version, it has to keep this license, with its source code and the credits. Contributions and forks are welcome!
 
 ---
 
@@ -175,15 +176,21 @@ Se fabrica con palos y lingotes de hierro.
 Minecraft **26.3**, Fabric Loader **0.20.1+**, **Fabric API** y Java **25**.
 
 ## 🤝 Créditos
-- **WillR27** — creador del mod original **Blocklings**, en el que se basa este proyecto. ¡Gracias por la idea y la base!
+- **BlueCube** — creó **Blokkit** (2014), el mod que empezó la idea de las mascotas-bloque. Aquí no se usa ningún archivo suyo.
+- **WillR27** — creó **Blocklings** (GPL-3.0), el mod en el que se basa este proyecto. Varias texturas, el icono y el sonido del silbato vienen de ahí. ¡Gracias por la base!
 - **Claude (Anthropic)** — programó el código: la reescritura para Minecraft 26.3 / Fabric, las nuevas mecánicas, animaciones, GUI y documentación.
 - **imkarlsanti** — idea, dirección del proyecto y pruebas (*vibe coding*).
 - Parte de las texturas derivan de las del propio Minecraft (© Mojang AB / Microsoft). No afiliado a Mojang ni a Microsoft.
 
 ## 📜 Licencia
-**MIT — código abierto.** Cualquiera puede usarlo, modificarlo, redistribuirlo e incluirlo en modpacks conservando el aviso de copyright y la licencia. ¡Se aceptan contribuciones y forks!
+**GNU GPL v3.0 — software libre**, la misma licencia que Blocklings. Cualquiera puede usarlo, modificarlo, redistribuirlo e incluirlo en modpacks. Si distribuyes una versión modificada, debe llevar esta misma licencia, con su código y los créditos. ¡Se aceptan contribuciones y forks!
 
 ---
+
+## Registro de cambios — 7.8.2
+- Licencia corregida: el mod es GPL-3.0, la misma que Blocklings (antes ponía MIT por error).
+- Créditos: se añade a BlueCube, que creó Blokkit (2014), y un archivo `NOTICE.md` con el origen de cada parte.
+- Se quitan 48 imágenes y archivos que el mod no usaba. El jar pesa un tercio menos.
 
 ## Registro de cambios — 7.8.1
 - Ya no cambian de tipo al darles el material de otro tipo: una flor convertía a cualquiera en Césped y un lingote de netherite se saltaba la mesa de herrería. Para cambiar de tipo están las recetas.
