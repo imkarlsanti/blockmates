@@ -98,7 +98,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	private static final EntityDataAccessor<String> FLOWER_HEAD = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<Integer> CARRY_SLOT = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> CARRY_FLIGHT = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.INT);
-	/** Mira con interés lo que su dueño tiene en la mano (su comida o el silbato), como el lobo que pide. */
+	/** Mira con interés lo que su dueño tiene en la mano (su comida), como el lobo que pide. */
 	private static final EntityDataAccessor<Boolean> INTERESTED = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.BOOLEAN);
 	/** Mojado: lo decide el servidor y lo ven igual todos los jugadores (también los que llegan después). */
 	private static final EntityDataAccessor<Boolean> WET = SynchedEntityData.defineId(BlockmateEntity.class, EntityDataSerializers.BOOLEAN);
@@ -1067,16 +1067,6 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		}
 	}
 
-	public void cycleTaskMode(Player player) {
-		Mode nextMode = switch (getTaskMode()) {
-			case SIT -> Mode.FOLLOW;
-			case FOLLOW -> Mode.GUARD;
-			case GUARD -> Mode.WANDER;
-			case WANDER -> Mode.SIT;
-		};
-		chooseTaskMode(nextMode, player);
-	}
-
 	/**
 	 * Fija un modo concreto (botones del inventario) avisando al jugador.
 	 */
@@ -1492,13 +1482,6 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 				return InteractionResult.SUCCESS;
 			}
 		} else if (this.isOwnedBy(player)) {
-
-			// El silbato tiene sus propias acciones sobre el Blockmate (empaquetar / subir a la cabeza u hombro).
-			// Con la mano principal vacía y el silbato en la secundaria se deja pasar para que actúe la secundaria.
-			if (itemstack.is(Blockmates.BLOCKMATE_WHISTLE)
-					|| (itemstack.isEmpty() && hand == InteractionHand.MAIN_HAND && player.getOffhandItem().is(Blockmates.BLOCKMATE_WHISTLE))) {
-				return InteractionResult.PASS;
-			}
 
 			// Adornar con flores en la cabeza (Blockmate de Césped / Tierra)
 			if (currentType == BlockmateType.GRASS) {
@@ -2462,7 +2445,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 	}
 
 	/**
-	 * Como el lobo que pide: si su dueño (a menos de 8 bloques) tiene en la mano su comida o el silbato, lo mira con
+	 * Como el lobo que pide: si su dueño (a menos de 8 bloques) tiene en la mano su comida, lo mira con
 	 * interés (el cliente lo anima ladeándose y dando saltitos).
 	 */
 	static class BlockmateBegGoal extends Goal {
@@ -2479,7 +2462,7 @@ public class BlockmateEntity extends TamableAnimal implements MenuProvider, Rang
 		private boolean holdsSomethingInteresting(Player player) {
 			for (InteractionHand hand : InteractionHand.values()) {
 				ItemStack stack = player.getItemInHand(hand);
-				if (stack.is(Blockmates.BLOCKMATE_WHISTLE) || this.blockmate.isFood(stack)) {
+				if (this.blockmate.isFood(stack)) {
 					return true;
 				}
 			}

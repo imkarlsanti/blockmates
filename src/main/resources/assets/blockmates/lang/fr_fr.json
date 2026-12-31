@@ -3,8 +3,6 @@
 
   "item.blockmates.blockmate": "Blockmate",
   "item.blockmates.blockmate_spawn_egg": "Oeuf d'apparition de Blockmate",
-  "item.blockmates.blockmate_whistle": "Sifflet pour Blockmate",
-  "item.blockmates.blockmate_whistle.location": "Localisation: ",
 
   "blockmates.gui.more_info": "Restez appuyé sur %s pour plus d'informations",
   "blockmates.gui.current_level": "Niveau : %1$s%2$d",
@@ -262,7 +260,6 @@
   "blockmates.attribute.woodcutting.range": "Portée : %.1f",
   "blockmates.attribute.farming.range": "Portée : %.1f",
 
-  "blockmates.subtitle.blockmate_whistle": "Sifflet pour Blockmate",
 
   "blockmates.argument.level.invalid": "Invalid level \"%s\"!"
 }

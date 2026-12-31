@@ -54,7 +54,7 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
   * Súbelo a tu cabeza o a un hombro cuando sea pequeño (Nivel ≤ 4) para cruzar ríos o explorar cuevas: va agarrado a ti como un accesorio, no te empuja y se ve en tu inventario aunque corras, saltes o vueles. Agáchate o usa «Bájate» en su pantalla para bajarlo.
   * ¡Si planeas con tus **Elytras**, tu Blockmate adoptará una pose aerodinámica contra el viento!
 * 📦 **Empaquetado Portátil ("Pocket Blockmate"):**
-  * Guárdalo como un cubo en tu inventario con el Silbato, con todos sus datos NBT, nivel y botín protegidos, ideal para cruzar portales del Nether o viajar distancias kilométricas.
+  * Guárdalo como un cubo en tu inventario con el botón «Empaquetar» de su pantalla, con todos sus datos NBT, nivel y botín protegidos, ideal para cruzar portales del Nether o viajar distancias kilométricas.
 
 ---
 
@@ -126,7 +126,7 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
 | Slime y Miel | Semillas + bloque de slime o de miel + bola de slime, panal o botella de miel |
 | Sculk | Semillas + bloque de sculk (o catalizador) + fragmento de eco |
 
-* **Minerales (mejorar a uno que ya tienes):** empaquétalo con el silbato y junta su ítem en la mesa de crafteo con un bloque de hierro, oro, diamante, cobre (o cobre en bruto), obsidiana (o llorosa), glowstone, esmeralda o lapislázuli. Conserva su nivel y gana 50 de experiencia.
+* **Minerales (mejorar a uno que ya tienes):** empaquétalo desde su pantalla y junta su ítem en la mesa de crafteo con un bloque de hierro, oro, diamante, cobre (o cobre en bruto), obsidiana (o llorosa), glowstone, esmeralda o lapislázuli. Conserva su nivel y gana 50 de experiencia.
 * **Netherite:** en la mesa de herrería, con la plantilla de mejora de netherite, un Blockmate de Diamante empaquetado y un lingote de netherite.
 * **Darle el material de otro tipo no lo transforma:** cada uno solo come lo suyo. La estatua de cobre no come hasta que la raspas.
 
@@ -147,9 +147,8 @@ Convierte los bloques de tu mundo en criaturas vivientes con personalidad propia
 | **Encender Fuego (Nether)** | Clic derecho con Mechero o Carga Ígnea. |
 | **Raspar Óxido / Cera** | Clic derecho con cualquier Hacha. |
 | **Encerar Cobre** | Clic derecho con un Panal (Honeycomb). |
-| **Subir a la Cabeza** | Clic derecho sobre el Blockmate con el Silbato en la mano principal (Nivel ≤ 4). |
-| **Subir al Hombro** | Igual, con el Silbato en la mano secundaria y la principal vacía (hasta dos, uno por hombro). Agáchate para bajarlos. |
-| **Empaquetar a Ítem** | `Shift + Clic derecho` sobre el Blockmate con el Silbato. |
+| **Subir a la Cabeza o al Hombro** | Con los botones «A mi cabeza» y «A mi hombro» de su pantalla (Nivel ≤ 4; caben dos en los hombros, uno por lado). Agáchate para bajarlos. |
+| **Empaquetar a Ítem** | Con el botón «Empaquetar» de su pantalla. |
 
 ---
 
@@ -170,14 +169,6 @@ Abre su pantalla (clic derecho con la mano vacía o `B`) y pulsa el botón de su
 
 ---
 
-## 🎺 Silbato de Blockmate
-
-Crea el **Silbato de Blockmate** en la mesa de crafteo para convocar a todos tus compañeros domesticados en un radio de 32 bloques:
-* Clic derecho normal: los despierta y los teletransporta a tu posición con partículas de portal.
-* `Shift + Clic derecho`: alterna el modo de comportamiento de todos tus Blockmates a la vez.
-
----
-
 ## 📥 Requisitos e Instalación
 
 1. **Minecraft 26.3**.
@@ -191,7 +182,7 @@ Crea el **Silbato de Blockmate** en la mesa de crafteo para convocar a todos tus
 ## 🤝 Créditos
 
 * **BlueCube** — creó **Blokkit** (2014), el mod que empezó la idea de las mascotas-bloque. Blockmates no usa ningún archivo suyo.
-* **WillR27** — creó **Blocklings** (GPL-3.0), el mod en el que se basa este proyecto. Varias texturas, el icono y el sonido del silbato vienen de ahí. ¡Gracias por la base!
+* **WillR27** — creó **Blocklings** (GPL-3.0), el mod en el que se basa este proyecto. Varias texturas y el icono vienen de ahí. ¡Gracias por la base!
 * **Claude (Anthropic)** — programó el código del mod (reescritura para Minecraft 26.3 y Fabric 0.20.1, nuevas mecánicas, animaciones, GUI y documentación).
 * **imkarlsanti** — idea, dirección del proyecto y pruebas (*vibe coding*).
 * Parte de las texturas derivan de las texturas del propio Minecraft (© Mojang AB / Microsoft). Este proyecto no está afiliado a Mojang ni a Microsoft.

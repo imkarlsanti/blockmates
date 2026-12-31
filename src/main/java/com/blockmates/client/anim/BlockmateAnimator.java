@@ -527,7 +527,7 @@ public final class BlockmateAnimator {
 		p.rightArmPitch += 8.0F * this.tiredW;
 		p.leftArmPitch += 8.0F * this.tiredW;
 
-		// ---- Interés (le enseñas su comida o el silbato): ladea el cuerpo como un perro y bota de emoción ----
+		// ---- Interés (le enseñas su comida): ladea el cuerpo como un perro y bota de emoción ----
 		float tiltSide = (this.seed & 2) == 0 ? 1.0F : -1.0F;
 		p.bodyRoll += 11.0F * tiltSide * this.interestW;
 		p.bodyY -= 0.6F * Math.abs(Mth.sin(t * TAU * 1.8F)) * this.interestW * stand;

@@ -10,12 +10,11 @@ Up to version 7.8.1 this project was labelled MIT by mistake. It includes files 
 
 Blockmates is based on **Blocklings** (<https://github.com/WillR27/Blocklings>, GPL-3.0). The Java code was rewritten for Fabric and Minecraft 26.3, starting from a Blocklings-based project.
 
-These 27 files, under `src/main/resources/assets/blockmates/`, are taken from Blocklings unchanged. Only their names changed, from `blockling_*` to `blockmate_*`:
+These 25 files, under `src/main/resources/assets/blockmates/`, are taken from Blocklings unchanged. Only their names changed, from `blockling_*` to `blockmate_*`:
 
 - `icon.png`
-- `sounds/blockmate_whistle.ogg`
 - `textures/entity/blockmate/`: `blockmate_*.png` for diamond, emerald, glowstone, gold, grass, iron, lapis, oak_log, obsidian and stone
-- `textures/item/`: `blockmate.png` and `blockmate_*.png` for diamond, dirt, emerald, glowstone, gold, grass, iron, lapis, netherite, oak_log, obsidian, quartz, stone and whistle
+- `textures/item/`: `blockmate.png` and `blockmate_*.png` for diamond, dirt, emerald, glowstone, gold, grass, iron, lapis, netherite, oak_log, obsidian, quartz and stone
 
 The other textures in those folders are treated as derived from Blocklings too. Several were recoloured or repainted for this project in 2026. The language files also contain texts from Blocklings.
 

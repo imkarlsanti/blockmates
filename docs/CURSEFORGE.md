@@ -66,7 +66,7 @@ They hold their food with both hands and nibble it (crumbs and all), dance when 
 Right-click with an empty hand or press **B**: their **hearts, level and XP** and what they're doing right now; their equipment, live 3D model and 9-slot inventory laid out like a horse's; your inventory below; and a column of icon buttons on the side for their **mode, block station, carrying and packing**. Add a **chest or barrel** to give them a visible backpack that picks up items around them.
 
 ### 🧗 Wear them on your head
-Pick them up with the **whistle** to carry them on your head (levels 1–4). They cling to you, show up on your player in the inventory screen, and strike an aerodynamic pose when you glide with an elytra. Or **pack** them into an item with all their data and take them anywhere.
+Use the buttons on their screen to carry them on your head or shoulders (levels 1–4). They cling to you, show up on your player in the inventory screen, and strike an aerodynamic pose when you glide with an elytra. Or **pack** them into an item with all their data and take them anywhere.
 
 ### 🌸 Customise
 Put any flower on a Grass Blockmate's head. Light the heads of Nether-wood Blockmates with real fire that lights up the area around them.
@@ -92,13 +92,7 @@ Put any flower on a Grass Blockmate's head. Light the heads of Nether-wood Block
 | **Emerald** | Hero of the Village + Luck for you |
 
 ## 🧬 Getting them
-They spawn in the wild by biome (grass, each wood in its forest, slime in swamps, sculk in the Deep Dark, stone underground, crimson and warped in the Nether), or you craft a level-1 one from wheat seeds plus two ingredients. To upgrade one you already have to a mineral type, pack it with the whistle and craft its item with a block of iron, gold, diamond, copper, obsidian, glowstone, emerald or lapis; it keeps its level. Netherite comes from a Diamond Blockmate at the smithing table.
-
-## 🎺 The Whistle
-Craft it with sticks and iron ingots.
-- **Use**: calls every tamed Blockmate within 32 blocks to you.
-- **Sneak + use**: switches the mode of all of them.
-- **Use on a Blockmate**: puts it on your head. **Sneak + use on a Blockmate**: packs it into an item.
+They spawn in the wild by biome (grass, each wood in its forest, slime in swamps, sculk in the Deep Dark, stone underground, crimson and warped in the Nether), or you craft a level-1 one from wheat seeds plus two ingredients. To upgrade one you already have to a mineral type, pack it from its screen and craft its item with a block of iron, gold, diamond, copper, obsidian, glowstone, emerald or lapis; it keeps its level. Netherite comes from a Diamond Blockmate at the smithing table.
 
 ## 📥 Requirements
 - Minecraft **26.3**
@@ -108,7 +102,7 @@ Craft it with sticks and iron ingots.
 
 ## 🤝 Credits
 - **BlueCube** — created **Blokkit** (2014), the mod that started the idea of block pets. No files from it are used here.
-- **WillR27** — created **Blocklings** (GPL-3.0), the mod this project is based on. Several textures, the icon and the whistle sound come from it. Thank you for the foundation!
+- **WillR27** — created **Blocklings** (GPL-3.0), the mod this project is based on. Several textures and the icon come from it. Thank you for the foundation!
 - **Claude (Anthropic)** — wrote the code: the rewrite for Minecraft 26.3 / Fabric, the new mechanics, animations, GUI and docs.
 - **imkarlsanti** — idea, project direction and testing (*vibe coding*).
 - Some textures are derived from Minecraft's own textures (© Mojang AB / Microsoft). Not affiliated with Mojang or Microsoft.
@@ -158,26 +152,20 @@ Sostienen la comida con las dos manos y la mordisquean (con migas), bailan cuand
 Clic derecho con la mano vacía o la tecla **B**: sus **corazones, nivel y XP** y lo que está haciendo; su equipo, su modelo 3D y su inventario de 9 ranuras como en el caballo; tu inventario abajo; y una columna de botones con icono al lado para su **modo, estación, cargarlo y empaquetarlo**. Con un **cofre o barril** les pones una mochila visible que recoge los objetos cercanos.
 
 ### 🧗 Póntelos en la cabeza
-Recógelos con el **silbato** para llevarlos en la cabeza (niveles 1–4). Van agarrados a ti, aparecen en tu personaje en el inventario y adoptan una pose aerodinámica al planear con elytras. O **empaquétalos** en un ítem con todos sus datos y llévatelos a cualquier parte.
+Con los botones de su pantalla los llevas en la cabeza o en los hombros (niveles 1–4). Van agarrados a ti, aparecen en tu personaje en el inventario y adoptan una pose aerodinámica al planear con elytras. O **empaquétalos** en un ítem con todos sus datos y llévatelos a cualquier parte.
 
 ### 🌸 Personaliza
 Ponle cualquier flor en la cabeza al Blockmate de Césped. Enciende la cabeza de los Blockmates de madera del Nether con fuego real que ilumina a su alrededor.
 
 ## 🧬 Cómo conseguirlos
-Aparecen en la naturaleza según el bioma (césped, cada madera en su bosque, slime en los pantanos, sculk en la Oscuridad Profunda, piedra bajo tierra, carmesí y distorsionado en el Nether), o se craftean de nivel 1 con semillas de trigo y dos ingredientes más. Para mejorar uno que ya tienes a un tipo mineral, empaquétalo con el silbato y craftea su ítem con un bloque de hierro, oro, diamante, cobre, obsidiana, glowstone, esmeralda o lapislázuli; conserva su nivel. El de Netherite sale de uno de Diamante en la mesa de herrería.
-
-## 🎺 El Silbato
-Se fabrica con palos y lingotes de hierro.
-- **Usar**: llama a todos tus Blockmates domesticados en 32 bloques.
-- **Agachado + usar**: cambia el modo de todos a la vez.
-- **Usar sobre un Blockmate**: lo sube a tu cabeza. **Agachado + usar sobre un Blockmate**: lo empaqueta en un ítem.
+Aparecen en la naturaleza según el bioma (césped, cada madera en su bosque, slime en los pantanos, sculk en la Oscuridad Profunda, piedra bajo tierra, carmesí y distorsionado en el Nether), o se craftean de nivel 1 con semillas de trigo y dos ingredientes más. Para mejorar uno que ya tienes a un tipo mineral, empaquétalo desde su pantalla y craftea su ítem con un bloque de hierro, oro, diamante, cobre, obsidiana, glowstone, esmeralda o lapislázuli; conserva su nivel. El de Netherite sale de uno de Diamante en la mesa de herrería.
 
 ## 📥 Requisitos
 Minecraft **26.3**, Fabric Loader **0.20.1+**, **Fabric API** y Java **25**.
 
 ## 🤝 Créditos
 - **BlueCube** — creó **Blokkit** (2014), el mod que empezó la idea de las mascotas-bloque. Aquí no se usa ningún archivo suyo.
-- **WillR27** — creó **Blocklings** (GPL-3.0), el mod en el que se basa este proyecto. Varias texturas, el icono y el sonido del silbato vienen de ahí. ¡Gracias por la base!
+- **WillR27** — creó **Blocklings** (GPL-3.0), el mod en el que se basa este proyecto. Varias texturas y el icono vienen de ahí. ¡Gracias por la base!
 - **Claude (Anthropic)** — programó el código: la reescritura para Minecraft 26.3 / Fabric, las nuevas mecánicas, animaciones, GUI y documentación.
 - **imkarlsanti** — idea, dirección del proyecto y pruebas (*vibe coding*).
 - Parte de las texturas derivan de las del propio Minecraft (© Mojang AB / Microsoft). No afiliado a Mojang ni a Microsoft.
@@ -186,6 +174,9 @@ Minecraft **26.3**, Fabric Loader **0.20.1+**, **Fabric API** y Java **25**.
 **GNU GPL v3.0 — software libre**, la misma licencia que Blocklings. Cualquiera puede usarlo, modificarlo, redistribuirlo e incluirlo en modpacks. Si distribuyes una versión modificada, debe llevar esta misma licencia, con su código y los créditos. ¡Se aceptan contribuciones y forks!
 
 ---
+
+## Registro de cambios — 7.9.0
+- Se quita el silbato: no tenía sentido que te oyeran de lejos. Te siguen solos, como lobos, y subirlos a la cabeza o al hombro y empaquetarlos se hace desde su pantalla. Los silbatos que ya tenías desaparecen al abrir el mundo.
 
 ## Registro de cambios — 7.8.2
 - Licencia corregida: el mod es GPL-3.0, la misma que Blocklings (antes ponía MIT por error).

@@ -4,7 +4,6 @@ import com.blockmates.entity.blockmate.BlockmateEntity;
 import com.blockmates.entity.blockmate.BlockmateType;
 import com.blockmates.inventory.BlockmateMenu;
 import com.blockmates.item.BlockmateItem;
-import com.blockmates.item.BlockmateWhistleItem;
 import com.blockmates.network.OpenBlockmateMenuPayload;
 import com.blockmates.recipe.BlockmateCraftingRecipe;
 import com.blockmates.recipe.BlockmateSmithingRecipe;
@@ -22,7 +21,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -65,12 +63,6 @@ public class Blockmates implements ModInitializer {
 			new MenuType<>(BlockmateMenu::new, FeatureFlagSet.of())
 	);
 
-	public static final SoundEvent BLOCKMATE_WHISTLE_SOUND = Registry.register(
-			BuiltInRegistries.SOUND_EVENT,
-			Identifier.fromNamespaceAndPath(MODID, "blockmate_whistle"),
-			SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MODID, "blockmate_whistle"))
-	);
-
 	public static final ResourceKey<Item> BLOCKMATE_ITEM_KEY = ResourceKey.create(
 			Registries.ITEM,
 			Identifier.fromNamespaceAndPath(MODID, "blockmate")
@@ -91,17 +83,6 @@ public class Blockmates implements ModInitializer {
 			BuiltInRegistries.ITEM,
 			BLOCKMATE_SPAWN_EGG_KEY,
 			new SpawnEggItem(new Item.Properties().setId(BLOCKMATE_SPAWN_EGG_KEY).spawnEgg(BLOCKMATE))
-	);
-
-	public static final ResourceKey<Item> BLOCKMATE_WHISTLE_KEY = ResourceKey.create(
-			Registries.ITEM,
-			Identifier.fromNamespaceAndPath(MODID, "blockmate_whistle")
-	);
-
-	public static final Item BLOCKMATE_WHISTLE = Registry.register(
-			BuiltInRegistries.ITEM,
-			BLOCKMATE_WHISTLE_KEY,
-			new BlockmateWhistleItem(new Item.Properties().setId(BLOCKMATE_WHISTLE_KEY).stacksTo(1))
 	);
 
 	public static final RecipeSerializer<BlockmateCraftingRecipe> CRAFTING_SERIALIZER = Registry.register(
@@ -153,7 +134,6 @@ public class Blockmates implements ModInitializer {
 				entries.accept(BlockmateItem.createWithData(type, 1));
 			}
 		});
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(BLOCKMATE_WHISTLE));
 
 		// Tecla del menú (cliente -> servidor)
 		PayloadTypeRegistry.serverboundPlay().register(OpenBlockmateMenuPayload.TYPE, OpenBlockmateMenuPayload.CODEC);
